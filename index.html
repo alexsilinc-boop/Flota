@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mentenanță flotă</title>
-<meta name="claude:search" content="Aplicație de gestionare a mentenanței pentru o flotă de vehicule de transport marfă: capuri tractor, semiremorci, camioane și utilitare. Se urmăresc scadențele de service pe kilometri și pe timp, intervențiile cu costuri, documentele (ITP, RCA, tahograf) și rapoarte de cost. Arată ca un panou de dispecerat cu bară laterală, indicatoare de stare și numere de înmatriculare în stil european. Similară cu un program de fleet management sau un registru de service.">
+<meta name="claude:search" content="Aplicație de gestionare a mentenanței pentru o flotă de vehicule: capuri tractor, semiremorci, camioane, utilitare și autoturisme. Se urmăresc scadențele de service pe kilometri și pe timp, intervențiile cu costuri, documentele (ITP, RCA, tahograf) și rapoarte de cost. Arată ca un panou de dispecerat cu bară laterală, indicatoare de stare și numere de înmatriculare în stil european. Similară cu un program de fleet management sau un registru de service.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -353,7 +353,7 @@ body.gated .app { display: none; }
   'use strict';
 
   F.DEFAULTS = { warnDays: 30, warnKm: 3000, company: 'Flota mea' };
-  F.TYPES = ['Cap tractor', 'Camion rigid', 'Semiremorcă', 'Remorcă', 'Autoutilitară'];
+  F.TYPES = ['Cap tractor', 'Camion rigid', 'Semiremorcă', 'Remorcă', 'Autoutilitară', 'Autoturism', 'Camion cu macara'];
   F.motorized = v => v.type !== 'Semiremorcă' && v.type !== 'Remorcă';
   F.V_STATUS = {
     activ: { label: 'Activ', cls: 'ok', icon: 'check' },
@@ -367,7 +367,7 @@ body.gated .app { display: none; }
     finalizata: { label: 'Finalizată', cls: 'ok', icon: 'check' }
   };
   F.CATS = ['Motor', 'Transmisie', 'Frâne', 'Anvelope', 'Suspensie', 'Instalație pneumatică', 'Electric', 'Caroserie', 'Altele'];
-  F.DOC_TYPES = ['ITP', 'RCA', 'CASCO', 'Rovinietă', 'Tahograf', 'Asigurare CMR', 'Copie conformă', 'Atestat ADR', 'Altele'];
+  F.DOC_TYPES = ['ITP', 'RCA', 'CASCO', 'Rovinietă', 'Tahograf', 'Asigurare CMR', 'Copie conformă', 'Atestat ADR', 'Verificare ISCIR macara', 'Altele'];
   F.PSTAT = {
     over: { label: 'Depășit', cls: 'over', icon: 'alert' },
     soon: { label: 'Scadent curând', cls: 'soon', icon: 'clock' },
@@ -394,17 +394,40 @@ body.gated .app { display: none; }
     { n: 'Gresare șa de cuplare și articulații', km: 20000, mo: 3, cat: 'Suspensie', cost: 180 },
     { n: 'Revizie generală și diagnoză', km: 100000, mo: 12, cat: 'Altele', cost: 1300 }
   ];
+  const CAR = [
+    { n: 'Schimb ulei motor + filtru ulei', km: 15000, mo: 12, cat: 'Motor', cost: 450 },
+    { n: 'Filtru aer motor', km: 30000, mo: 24, cat: 'Motor', cost: 120 },
+    { n: 'Filtru habitaclu (polen)', km: 15000, mo: 12, cat: 'Altele', cost: 100 },
+    { n: 'Filtru combustibil', km: 40000, mo: 24, cat: 'Motor', cost: 250 },
+    { n: 'Control plăcuțe și discuri frână', km: 30000, mo: 12, cat: 'Frâne', cost: 600 },
+    { n: 'Lichid de frână', km: null, mo: 24, cat: 'Frâne', cost: 200 },
+    { n: 'Schimb anvelope sezonier și echilibrare', km: null, mo: 6, cat: 'Anvelope', cost: 200 },
+    { n: 'Lichid de răcire', km: null, mo: 36, cat: 'Motor', cost: 300 },
+    { n: 'Ulei cutie de viteze', km: 100000, mo: 60, cat: 'Transmisie', cost: 600 },
+    { n: 'Curea / lanț de distribuție', km: 120000, mo: 72, cat: 'Motor', cost: 1800 },
+    { n: 'Control baterie și sistem de încărcare', km: null, mo: 24, cat: 'Electric', cost: 80 },
+    { n: 'Revizie aer condiționat', km: null, mo: 24, cat: 'Altele', cost: 250 }
+  ];
+  const RIGID = [
+    { n: 'Schimb ulei motor + filtru ulei', km: 40000, mo: 12, cat: 'Motor', cost: 1100 },
+    { n: 'Filtre combustibil', km: 40000, mo: 12, cat: 'Motor', cost: 480 },
+    { n: 'Control sistem de frânare', km: 30000, mo: 6, cat: 'Frâne', cost: 450 },
+    { n: 'Control anvelope și echilibrare', km: 40000, mo: 6, cat: 'Anvelope', cost: 400 },
+    { n: 'Ulei cutie de viteze', km: 150000, mo: 36, cat: 'Transmisie', cost: 1400 },
+    { n: 'Lichid de răcire', km: null, mo: 24, cat: 'Motor', cost: 550 },
+    { n: 'Revizie generală și diagnoză', km: 80000, mo: 12, cat: 'Altele', cost: 1000 }
+  ];
+  const CRANE = RIGID.concat([
+    { n: 'Ulei hidraulic și filtre macara', km: null, mo: 12, cat: 'Altele', cost: 1200 },
+    { n: 'Gresare macara și coroană rotire', km: null, mo: 3, cat: 'Altele', cost: 250 },
+    { n: 'Control furtunuri, cilindri și etanșări hidraulice', km: null, mo: 6, cat: 'Altele', cost: 400 },
+    { n: 'Control stabilizatori și lăcașuri de sprijin', km: null, mo: 6, cat: 'Suspensie', cost: 250 },
+    { n: 'Control cabluri, cârlig și limitatoare de sarcină', km: null, mo: 6, cat: 'Altele', cost: 350 },
+    { n: 'Verificare periodică macara (ISCIR)', km: null, mo: 12, cat: 'Altele', cost: 900 }
+  ]);
   F.TEMPLATES = {
     'Cap tractor': HEAVY,
-    'Camion rigid': [
-      { n: 'Schimb ulei motor + filtru ulei', km: 40000, mo: 12, cat: 'Motor', cost: 1100 },
-      { n: 'Filtre combustibil', km: 40000, mo: 12, cat: 'Motor', cost: 480 },
-      { n: 'Control sistem de frânare', km: 30000, mo: 6, cat: 'Frâne', cost: 450 },
-      { n: 'Control anvelope și echilibrare', km: 40000, mo: 6, cat: 'Anvelope', cost: 400 },
-      { n: 'Ulei cutie de viteze', km: 150000, mo: 36, cat: 'Transmisie', cost: 1400 },
-      { n: 'Lichid de răcire', km: null, mo: 24, cat: 'Motor', cost: 550 },
-      { n: 'Revizie generală și diagnoză', km: 80000, mo: 12, cat: 'Altele', cost: 1000 }
-    ],
+    'Camion rigid': RIGID,
     'Autoutilitară': [
       { n: 'Schimb ulei motor + filtru ulei', km: 20000, mo: 12, cat: 'Motor', cost: 500 },
       { n: 'Filtre aer și habitaclu', km: 40000, mo: 24, cat: 'Motor', cost: 250 },
@@ -413,6 +436,8 @@ body.gated .app { display: none; }
       { n: 'Ulei cutie de viteze', km: 120000, mo: 48, cat: 'Transmisie', cost: 600 },
       { n: 'Lichid de răcire', km: null, mo: 36, cat: 'Motor', cost: 350 }
     ],
+    'Autoturism': CAR,
+    'Camion cu macara': CRANE,
     'Semiremorcă': [
       { n: 'Control frâne și ABS/EBS', km: null, mo: 6, cat: 'Frâne', cost: 450 },
       { n: 'Control anvelope și presiuni', km: null, mo: 3, cat: 'Anvelope', cost: 150 },
@@ -429,7 +454,7 @@ body.gated .app { display: none; }
     return t;
   };
   F.guessCat = name => {
-    const all = [].concat(HEAVY, F.TEMPLATES['Semiremorcă'], F.TEMPLATES['Autoutilitară']);
+    const all = [].concat(HEAVY, F.TEMPLATES['Semiremorcă'], F.TEMPLATES['Autoutilitară'], CAR, CRANE);
     const hit = all.find(t => t.n === name);
     return hit ? hit.cat : 'Altele';
   };
