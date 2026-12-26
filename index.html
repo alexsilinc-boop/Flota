@@ -146,7 +146,7 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 .checks label { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--ink); }
 
 /* dialog, toast, tooltip */
-dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); border: 0; border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); scroll-padding-bottom: 84px; border: 0; border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 dialog::backdrop { background: rgba(8,16,26,.55); }
 .dlg-h { display: flex; align-items: center; gap: 10px; padding: 16px 20px 8px; } .dlg-h h2 { font: 600 20px/1.2 var(--font); flex: 1; }
 .dlg-b { padding: 8px 20px 4px; display: flex; flex-direction: column; gap: 12px; }
@@ -186,6 +186,7 @@ details.tv { margin-top: 8px; font-size: 13px; } details.tv summary { cursor: po
 .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
 .docrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .docrow-t { grid-column: 1 / -1; font-weight: 600; }
+.docrow .check { grid-column: 1 / -1; }
 
 /* photos of documents */
 .ph-btn { min-width: 38px; }
@@ -406,8 +407,9 @@ body.gated .app { display: none; }
     activ: { label: 'Activ', cls: 'ok', icon: 'check' },
     inactiv: { label: 'Inactiv', cls: '', icon: 'minus' }
   };
+  F.ID_CARD = 'Carte de identitate'; // the only usual document that may have no expiry date
   F.DRV_DOC_TYPES = ['Permis de conducere', 'Atestat profesional (CPC)', 'Card tahograf', 'Aviz medical', 'Aviz psihologic', 'Fișă medicina muncii',
-    'Atestat ADR', 'Autorizație macaragiu (ISCIR)', 'Carte de identitate', 'Pașaport', 'Contract de muncă', 'Altele'];
+    'Atestat ADR', 'Autorizație macaragiu (ISCIR)', F.ID_CARD, 'Pașaport', 'Contract de muncă', 'Altele'];
   F.PSTAT = {
     over: { label: 'Depășit', cls: 'over', icon: 'alert' },
     soon: { label: 'Scadent curând', cls: 'soon', icon: 'clock' },
@@ -580,10 +582,10 @@ body.gated .app { display: none; }
     }));
     return Object.keys(out).map(k => out[k]);
   };
-  // The usual documents, as a starting point: fewer for people who only drive cars, one more for crane trucks.
+  // The usual documents, as a starting point: the identity card and the driving papers, fewer for people who only drive cars, one more for crane trucks.
   F.stdDocs = (d, S) => {
     const t = F.vehiclesOf(d, S).map(v => v.type), T = F.DRV_DOC_TYPES;
-    const list = t.length && t.every(x => x === 'Autoturism') ? [T[0], T[5]] : T.slice(0, 6);
+    const list = [F.ID_CARD].concat(t.length && t.every(x => x === 'Autoturism') ? [T[0], T[5]] : T.slice(0, 6));
     return t.indexOf('Camion cu macara') >= 0 ? list.concat('Autorizație macaragiu (ISCIR)') : list;
   };
   F.missingDocs = (d, S) => F.stdDocs(d, S).filter(t => !S.docs.some(x => x.did === d.id && x.type === t));
@@ -664,7 +666,7 @@ body.gated .app { display: none; }
   const FORCE = { '0:0': 0.92, '1:3': 1.1, '1:0': 0.88, '2:4': 1.05, '3:9': 1.15, '4:8': 0.92, '5:0': 1.1, '7:1': 0.93, '8:3': 1.06, '9:0': 0.9 };
   const DOC_OFF = { '6:ITP': -9, '2:RCA': 11, '1:Tahograf': 24, '3:Rovinietă': 5, '8:ITP': 18 };
   // Drivers' documents (vehicle row : document type) with a set number of days left, or not entered at all.
-  const DRV_OFF = { '1:2': -6, '0:4': 12, '8:0': 21, '4:1': 'none', '4:5': 'none', '9:1': 'none', '9:2': 'none' };
+  const DRV_OFF = { '1:2': -6, '0:4': 12, '8:0': 21, '4:1': 'none', '4:5': 'none', '4:6': 'none', '9:1': 'none', '9:2': 'none' };
   const HEAVY = [
     ['Înlocuire plăcuțe și discuri frână axa spate', 'Frâne', 1800, 3200, 2], ['Înlocuire anvelope axa tracțiune (4 buc.)', 'Anvelope', 4800, 7200, 1],
     ['Reparație senzor NOx / sistem AdBlue', 'Motor', 900, 3500, 2], ['Înlocuire alternator', 'Electric', 1200, 2100, 1],
@@ -767,12 +769,12 @@ body.gated .app { display: none; }
 
     // one driver for each name on the vehicles, with their documents (own random sequence, so everything above stays as it was)
     const q = F.rng(20260202), qi = (a, b) => Math.round(a + q() * (b - a)), T = F.DRV_DOC_TYPES;
-    const NR = ['P-', 'CPC-', 'CT-', 'AM-', 'AP-', 'FA-'], SPAN = [[200, 1600], [120, 1500], [90, 1500], [60, 330], [60, 330], [60, 330]];
+    const NR = ['P-', 'CPC-', 'CT-', 'AM-', 'AP-', 'FA-', 'CI-'], SPAN = [[200, 1600], [120, 1500], [90, 1500], [60, 330], [60, 330], [60, 330], [300, 3000]];
     SPEC.forEach((s, vi) => {
       if (!s.driver) return;
       const id = 's' + pad(vi + 1, 2), van = s.type === 'Autoutilitară';
       out.drivers.push({ id: id, kind: 'driver', name: s.driver, phone: '0700 000 ' + (101 + vi), cats: van ? 'B' : s.type === 'Camion rigid' ? 'C' : 'C, CE', hired: F.addMonths(today, -qi(8, 90)), status: 'activ', notes: '', demo: true });
-      T.slice(0, 6).forEach((t, ti) => {
+      T.slice(0, 6).concat(F.ID_CARD).forEach((t, ti) => {
         const off = DRV_OFF[vi + ':' + ti], days = qi(SPAN[ti][0], SPAN[ti][1]), nr = qi(100000, 999999);
         if (off === 'none') return;
         out.docs.push({ id: 'd' + id + pad(ti + 1, 2), did: id, type: t, number: NR[ti] + nr, expiry: F.addDays(today, off == null ? days : off), notes: '', demo: true });
@@ -1881,7 +1883,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       F.field.area('notes', 'Observații', d.notes) + errBox, (F.photos.on() ? '<button type="button" class="btn" data-act="doc-photos-next">' + F.icon('cam') + 'Salvează și adaugă poze</button>' : '') + F.btns('Salvează'), 'doc');
   }
   F.act['doc-photos-next'] = (d, el) => F.submit.doc(el.form, true);
-  F.change.noexp = el => { const i = el.form.elements.expiry; i.disabled = el.checked; if (el.checked) i.value = ''; };
+  F.change.noexp = el => { const i = el.form.elements[el.dataset.exp || 'expiry']; i.disabled = el.checked; if (el.checked) i.value = ''; };
   F.act['d-new'] = d => {
     if (!d.did && d.for !== 'driver') { if (need()) docForm(null, { vid: d.vid }); return; }
     if (!S().drivers.length) return F.toast('Adaugă mai întâi un șofer.');
@@ -2039,7 +2041,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { title: 'Șoferi', sub: s.drivers.length ? F.pl(s.drivers.length, 'șofer', 'șoferi') + ' · ' + F.pl(cnt.over, 'document expirat', 'documente expirate') + ' · ' + F.pl(cnt.soon, 'document expiră curând', 'documente expiră curând') : '',
       actions: on === 'docs' ? '<button class="btn primary" data-act="d-new" data-for="driver">' + F.icon('plus') + 'Document nou</button>' : s.drivers.length ? add : '',
       html: suggestion(s) + (s.drivers.length ? tabs + (on === 'docs' ? docsCard(s, today) : listCard(s, today))
-        : '<div class="card empty"><h3>Niciun șofer în listă</h3><p>Adaugă șoferii și documentele lor: permis, atestat, card tahograf, avize. Cele expirate sau pe cale să expire apar și pe Panou.</p><p>' + add + '</p></div>') };
+        : '<div class="card empty"><h3>Niciun șofer în listă</h3><p>Adaugă șoferii și documentele lor: buletin, permis, atestat, card tahograf, avize. Cele expirate sau pe cale să expire apar și pe Panou.</p><p>' + add + '</p></div>') };
   };
   F.act['drv-tab'] = d => { F.ui.f.rtab = d.id; F.render(); };
 
@@ -2112,17 +2114,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const miss = F.missingDocs(d, S()); if (!miss.length) return F.toast('Documentele uzuale sunt deja trecute.');
     F.dlg.open('Documente pentru ' + d.name, '<input type="hidden" name="id" value="' + E(d.id) + '"><p class="muted" style="margin:0">Completează ce ai la îndemână. Rândurile goale se sar și le poți adăuga mai târziu.</p>' +
       miss.map((t, i) => '<div class="docrow" role="group" aria-labelledby="dr-' + i + '"><div class="docrow-t" id="dr-' + i + '">' + E(t) + '</div><input type="hidden" name="type' + i + '" value="' + E(t) + '">' +
-        F.field.input('num' + i, 'Număr / serie', '', { attrs: 'autocomplete="off"' }) + F.field.input('exp' + i, 'Valabil până la', '', { type: 'date' }) + '</div>').join(''),
+        F.field.input('num' + i, 'Număr / serie', '', { attrs: 'autocomplete="off"' }) + F.field.input('exp' + i, 'Valabil până la', '', { type: 'date' }) +
+        (t === F.ID_CARD ? '<label class="check"><input type="checkbox" name="noexp' + i + '" data-change="noexp" data-exp="exp' + i + '"> Documentul nu expiră</label>' : '') + '</div>').join(''),
       errBox + '<button type="button" class="btn" data-act="close">Mai târziu</button><button type="submit" class="btn primary">Salvează documentele</button>', 'drvdocs');
   }
   F.act['drv-docs'] = x => { const d = F.dOf(x.id); if (d) usualForm(d); };
   F.submit.drvdocs = f => {
     const d = F.dOf(val(f, 'id')), ops = []; if (!d) return F.dlg.close();
     for (let i = 0; f.elements['type' + i]; i++) {
-      const t = val(f, 'type' + i), num = val(f, 'num' + i), el = f.elements['exp' + i], exp = el.value;
-      if (!num && !exp && !el.validity.badInput) continue;
-      if (!exp) return fail(f, t + ': completează data de expirare.', 'exp' + i);
-      if (!F.saneDate(exp)) return fail(f, t + ': verifică anul din data de expirare.', 'exp' + i);
+      const t = val(f, 'type' + i), num = val(f, 'num' + i), el = f.elements['exp' + i], exp = el.value, tick = f.elements['noexp' + i], noexp = !!tick && tick.checked;
+      if (!num && !exp && !noexp && !el.validity.badInput) continue;
+      if (!exp && !noexp) return fail(f, t + ': completează data de expirare' + (tick ? ' sau bifează „Documentul nu expiră”.' : '.'), 'exp' + i);
+      if (exp && !F.saneDate(exp)) return fail(f, t + ': verifică anul din data de expirare.', 'exp' + i);
       ops.push({ coll: 'docs', obj: { id: F.uid('d'), did: d.id, type: t, number: num, expiry: exp, notes: '' } });
     }
     if (!ops.length) return fail(f, 'Completează cel puțin un document sau alege „Mai târziu”.', 'num0');
