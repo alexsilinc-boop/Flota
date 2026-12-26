@@ -9,44 +9,40 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-/* Mentenanță flotă — layout: left rail (bottom bar on phones), one scrolling work area, status always shown as icon + word. */
+/* Mentenanță flotă. A side rail (a bottom bar on phones) and one column of work, without boxes: space and thin lines keep things apart.
+   The number plate is the only loud element. Colour appears only where something has to be done, always together with an icon and words. */
 :root {
   --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif; /* number plates only */
+  --band: #0a3a9c; /* the blue band of a plate; --mark, the same band next to the current page */
   color-scheme: light;
-  --paper: #eef1f4; --surface: #ffffff; --surface-2: #f5f7f9; --ink: #12202e; --ink-2: #425060; --ink-3: #5b6876;
-  --line: #dbe1e8; --line-2: #c3ccd7; --accent: #0b5bd3; --accent-ink: #ffffff; --accent-soft: #e3edfc;
-  --rail: #101c29; --rail-ink: #e3eaf1; --rail-dim: #93a4b6; --rail-on: #1d2e41; --rail-bar: #7fb2ff;
-  --ok-fg: #0b6b1d; --ok-bg: #e1f3e5; --soon-fg: #7a4b00; --soon-bg: #fff0c7; --over-fg: #a31d20; --over-bg: #fde6e6;
-  --neu-fg: #425060; --neu-bg: #e8ecf0; --info-fg: #0a4aa8; --info-bg: #e3edfc;
-  --s1: #257de0; --s2: #f47230; --grid: #e7e7e7; --axis: #c2c2c2; --shadow: 0 1px 2px rgba(16,28,41,.06), 0 6px 18px rgba(16,28,41,.05);
+  --paper: #ffffff; --surface: #ffffff; --surface-2: #f3f6f8; --rail: #f6f8fa; --ink: #14202c; --ink-2: #4a5866; --ink-3: #647180;
+  --line: #e5e9ed; --line-2: #c4cdd6; --accent: #0b5bd3; --accent-ink: #ffffff; --mark: #0a3a9c;
+  --soon-fg: #875200; --soon-bg: #fff3d1; --over-fg: #b3201f; --over-solid: #b3201f;
+  --s1: #257de0; --s2: #f47230; --grid: #e7e7e7; --axis: #c2c2c2; --float: 0 12px 40px rgba(16, 28, 41, .2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #0d141b; --surface: #151f29; --surface-2: #1a2631; --ink: #e8eef4; --ink-2: #b0bcc9; --ink-3: #8f9cab;
-    --line: #263443; --line-2: #36485c; --accent: #5a9bf2; --accent-ink: #06101d; --accent-soft: #14283f;
-    --rail: #0a1118; --rail-on: #17232f;
-    --ok-fg: #70d581; --ok-bg: #14301b; --soon-fg: #f6c453; --soon-bg: #3a2c0a; --over-fg: #ff9193; --over-bg: #3d1618;
-    --neu-fg: #b0bcc9; --neu-bg: #232e3a; --info-fg: #93bdf7; --info-bg: #14283f;
-    --s1: #338ced; --s2: #e76624; --grid: #303030; --axis: #474747; --shadow: none;
+    --paper: #12181f; --surface: #1a222b; --surface-2: #1c252f; --rail: #0e1319; --ink: #e8eef4; --ink-2: #b0bcc9; --ink-3: #93a0ae;
+    --line: #27313c; --line-2: #42515f; --accent: #6aa6f5; --accent-ink: #06101d; --mark: #4b87ea;
+    --soon-fg: #f2c14e; --soon-bg: #33290f; --over-fg: #ff9a9b; --over-solid: #c03536;
+    --s1: #338ced; --s2: #e76624; --grid: #2b333c; --axis: #4a545f; --float: 0 12px 40px rgba(0, 0, 0, .55);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0d141b; --surface: #151f29; --surface-2: #1a2631; --ink: #e8eef4; --ink-2: #b0bcc9; --ink-3: #8f9cab;
-  --line: #263443; --line-2: #36485c; --accent: #5a9bf2; --accent-ink: #06101d; --accent-soft: #14283f;
-  --rail: #0a1118; --rail-on: #17232f;
-  --ok-fg: #70d581; --ok-bg: #14301b; --soon-fg: #f6c453; --soon-bg: #3a2c0a; --over-fg: #ff9193; --over-bg: #3d1618;
-  --neu-fg: #b0bcc9; --neu-bg: #232e3a; --info-fg: #93bdf7; --info-bg: #14283f;
-  --s1: #338ced; --s2: #e76624; --grid: #303030; --axis: #474747; --shadow: none;
+  --paper: #12181f; --surface: #1a222b; --surface-2: #1c252f; --rail: #0e1319; --ink: #e8eef4; --ink-2: #b0bcc9; --ink-3: #93a0ae;
+  --line: #27313c; --line-2: #42515f; --accent: #6aa6f5; --accent-ink: #06101d; --mark: #4b87ea;
+  --soon-fg: #f2c14e; --soon-bg: #33290f; --over-fg: #ff9a9b; --over-solid: #c03536;
+  --s1: #338ced; --s2: #e76624; --grid: #2b333c; --axis: #4a545f; --float: 0 12px 40px rgba(0, 0, 0, .55);
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body { background: var(--paper); color: var(--ink); font: 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; } p { text-wrap: pretty; }
 a { color: var(--accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -55,203 +51,258 @@ button, input, select, textarea { font: inherit; color: inherit; }
 svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* shell */
-.app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
-.rail { position: sticky; top: 0; height: 100vh; background: var(--rail); color: var(--rail-ink); display: flex; flex-direction: column; padding: 18px 12px; gap: 6px; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; }
-.brand-mark { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
-.brand-name { font: 600 19px/1.05 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
-.brand-sub { font-size: 12px; color: var(--rail-dim); display: block; text-transform: none; letter-spacing: 0; font-family: var(--font); font-weight: 400; margin-top: 2px; }
+.app { display: grid; grid-template-columns: 212px minmax(0, 1fr); min-height: 100vh; }
+.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 24px 12px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; }
+.brand-mark { width: 32px; height: 32px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.brand-name { font-weight: 600; font-size: 16px; line-height: 1.25; min-width: 0; }
+.brand-sub { display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); overflow-wrap: anywhere; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
-.nav a { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 8px; color: var(--rail-dim); text-decoration: none; font-weight: 500; position: relative; }
-.nav a:hover { background: var(--rail-on); color: var(--rail-ink); }
-.nav a[aria-current="page"] { background: var(--rail-on); color: #fff; }
-.nav a[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--rail-bar); }
-.nav .badge { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 10px; background: #c9302c; color: #fff; font-size: 12px; font-weight: 600; text-align: center; }
-.rail-foot { margin-top: auto; font-size: 12px; color: var(--rail-dim); padding: 8px; }
+.nav a, .nav-more { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; position: relative; }
+.nav a:hover { color: var(--ink); background: var(--surface-2); }
+.nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.nav a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 6px 0 0 6px; background: var(--mark); }
+.nav .badge { margin-left: auto; color: var(--over-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.nav-more { display: none; } .nav-x { display: contents; } /* phones only, see below */
+.rail-foot { margin-top: auto; padding: 16px 10px 0; font-size: 13px; color: var(--ink-3); }
 .main { min-width: 0; display: flex; flex-direction: column; }
-.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 28px 4px; }
-.top h1 { font: 600 30px/1.1 var(--cond); letter-spacing: .01em; text-transform: uppercase; }
-.top .sub { color: var(--ink-2); flex-basis: 100%; margin-top: -4px; }
+.top, #banner, #view { width: 100%; max-width: 1320px; padding-left: 40px; padding-right: 40px; }
+.top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; padding-top: 26px; }
+.top h1 { font-size: 26px; line-height: 1.25; min-height: 38px; /* as tall as a button, so the title stays put from page to page */ display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; min-width: 0; overflow-wrap: anywhere; }
+.top h1 .plate b { font-size: 24px; padding: 6px 10px 5px; } .top h1 .plate::before { font-size: 9px; padding: 0 4px 4px; }
+.top .sub { color: var(--ink-2); flex-basis: 100%; }
+.top .back { flex-basis: 100%; margin-bottom: 4px; }
+.back a { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); text-decoration: none; } .back a:hover { color: var(--accent); } .back svg.i { width: 16px; height: 16px; }
 .top-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-#view { padding: 14px 28px 40px; display: flex; flex-direction: column; gap: 16px; }
-.banner { margin: 10px 28px 0; padding: 10px 14px; border-radius: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--info-bg); color: var(--info-fg); font-weight: 500; }
-.banner.warn { background: var(--soon-bg); color: var(--soon-fg); }
-.banner .btn { margin-left: auto; }
-.banner > span:not(.banner-btns) { flex: 1 1 220px; }
+#view { padding-top: 26px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 40px; outline: none; }
+.banner { padding: 8px 12px; border-radius: 6px; display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; background: var(--surface-2); color: var(--ink-2); }
+.banner.warn { background: var(--soon-bg); color: var(--soon-fg); font-weight: 600; }
+#banner .banner { margin-top: 16px; }
+.banner > span:not(.banner-btns) { flex: 1 1 180px; }
+.banner-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* cards and numbers */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
-.card-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-.card-h h2 { font: 600 17px/1.2 var(--font); }
-.card-h .aside { margin-left: auto; color: var(--ink-2); font-size: 13px; }
-.card-h .aside .btn { vertical-align: middle; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
-.kpi-l { color: var(--ink-2); font-size: 13px; font-weight: 500; }
-.kpi-v { font-size: 34px; font-weight: 600; line-height: 1.1; margin: 4px 0 2px; }
-.kpi-v small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 3px; }
-.kpi-s { font-size: 13px; color: var(--ink-2); }
-.kpi.alert { border-color: var(--over-fg); } .kpi.alert .kpi-v { color: var(--over-fg); }
-.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* sections and numbers */
+.card { min-width: 0; }
+.card-h { display: flex; align-items: center; gap: 6px 12px; margin-bottom: 8px; min-height: 32px; flex-wrap: wrap; }
+.card-h h2 { font-size: 18px; line-height: 1.3; }
+.card-h .aside { margin-left: auto; color: var(--ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.after { margin: 14px 0 0; } .note { margin: 0; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 0; margin-left: -20px; clip-path: inset(0 0 0 1px); } /* hides the line of the first column, however many fit on a row */
+.kpi { border-left: 1px solid var(--line); padding: 0 14px 0 19px; min-width: 0; }
+.kpi-l { color: var(--ink-2); }
+.kpi-v { font-size: 30px; font-weight: 600; line-height: 1.2; margin: 2px 0; }
+.kpi-v small { font-size: 15px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.kpi-s { font-size: 14px; color: var(--ink-3); }
+.kpi.alert .kpi-v { color: var(--over-fg); }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
 .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.set { max-width: 720px; display: flex; flex-direction: column; gap: 32px; } .set .card + .card { border-top: 1px solid var(--line); padding-top: 28px; }
 
-/* chips, plate, buttons */
-.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--neu-bg); color: var(--neu-fg); }
-.chip svg.i { width: 14px; height: 14px; stroke-width: 2.2; }
-.chip.ok { background: var(--ok-bg); color: var(--ok-fg); } .chip.soon { background: var(--soon-bg); color: var(--soon-fg); }
-.chip.over { background: var(--over-bg); color: var(--over-fg); } .chip.info { background: var(--info-bg); color: var(--info-fg); }
-.plate { display: inline-flex; align-items: stretch; border: 1.5px solid #14202c; border-radius: 5px; background: #fff; color: #0c141c; overflow: hidden; vertical-align: middle; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
-.plate::before { content: "RO"; background: #0a3a9c; color: #fff; font: 600 8px/1 var(--font); padding: 0 3px 3px; display: flex; align-items: flex-end; }
-.plate b { font: 700 16px/1 var(--cond); letter-spacing: .07em; padding: 4px 7px 3px; white-space: nowrap; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.btn:hover { background: var(--surface-2); border-color: var(--ink-3); }
+/* states, plate, buttons */
+.chip { display: inline-flex; gap: 5px; color: var(--ink-2); position: relative; vertical-align: top; white-space: nowrap; } .chip + .chip { margin-left: 10px; } .al .chip, .t-plan .chip { white-space: normal; }
+.chip svg.i { display: none; width: 16px; height: 16px; margin-top: 3px; stroke-width: 2; }
+.chip.info { color: var(--ink); }
+.chip.soon, .chip.over { font-weight: 600; color: var(--soon-fg); } .chip.over { color: var(--over-fg); }
+.chip.soon svg.i, .chip.over svg.i { display: block; }
+.plate { display: inline-flex; align-items: stretch; border: 1.5px solid #14202c; border-radius: 5px; background: #fff; color: #0c141c; overflow: hidden; vertical-align: middle; }
+.plate::before { content: "RO"; background: var(--band); color: #fff; font: 600 7.5px/1 var(--font); padding: 0 3px 3px; display: flex; align-items: flex-end; }
+.plate b { font: 700 15px/1 var(--cond); letter-spacing: .06em; padding: 4px 6px 3px; white-space: nowrap; }
+.pl { display: inline-block; text-decoration: none; white-space: nowrap; border-radius: 5px; } .c-v .pl { min-width: 94px; } .pl:hover .plate { border-color: var(--accent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.08); }
-.btn.danger { color: var(--over-fg); border-color: var(--over-fg); }
-.btn.sm { padding: 4px 10px; font-size: 13px; }
+.btn.danger { color: var(--over-fg); }
+.btn.quiet { border-color: transparent; background: transparent; } .btn.quiet:hover { background: var(--surface-2); }
+.btn.sm { min-height: 30px; padding: 0 10px; font-size: 14px; }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
-.icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; border: 0; padding: 0; background: transparent; color: var(--ink-3); cursor: pointer; }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.linkbtn { all: unset; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 
-/* tables */
-.tblwrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
-.tbl { width: 100%; border-collapse: collapse; }
-.tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
-.tbl th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
-.tbl th button:focus-visible { outline: 2px solid var(--accent); }
+/* tables: the text lines up with the headings, the lines and the hover colour go a little past it on both sides.
+   :where() keeps these rules weak, so that the phone layouts at the end can replace them */
+.tblwrap { overflow-x: auto; margin: 0 -10px; }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; }
+.tbl th { text-align: left; font-weight: 400; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.tbl th[aria-sort] { color: var(--ink); font-weight: 600; }
+.tbl th button { all: unset; cursor: pointer; display: inline-flex; gap: 3px; align-items: center; } .tbl th button:hover { color: var(--ink); } .tbl th svg.i { width: 14px; height: 14px; stroke-width: 2.2; }
+.tbl th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .tbl td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.tbl tbody tr:hover { background: var(--surface-2); }
-.tbl .num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.tbl td.act { text-align: right; white-space: nowrap; }
-.tbl td.num { white-space: nowrap; }
-.tdc { min-width: 0; }
-.tbl td .meter { max-width: 96px; margin: 5px 0 0 auto; }
+.tbl tbody tr:hover td { background: var(--surface-2); }
+:where(.tbl) td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where(.tbl) td.act { padding-top: 6px; padding-bottom: 6px; } .tbl td.act .tdc { display: flex; justify-content: flex-end; align-items: center; gap: 2px; }
+.tdc { min-width: 0; } .tel { display: none; } /* .tel: shown on phones only */
 .tbl td.ttl .tdc { min-width: 150px; }
-.tbl .sub { display: block; font-size: 13px; color: var(--ink-2); }
+.c-last, .c-next, .c-exp, .c-date, .c-first { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tbl .sub { display: block; font-size: 14px; color: var(--ink-3); }
 .tbl .sub a { color: inherit; text-decoration: none; } .tbl .sub a:hover { text-decoration: underline; }
-.tbl tfoot td { font-weight: 600; border-top: 1px solid var(--line-2); border-bottom: 0; }
+.tbl tfoot td { font-weight: 600; border-bottom: 0; padding-top: 12px; }
+.c-due .tdc, .c-docs .tdc { display: flex; flex-wrap: wrap; column-gap: 12px; } .c-due .chip, .c-docs .chip { margin-left: 0; } .c-docs .sub { flex-basis: 100%; }
+.vn { margin-left: 8px; color: var(--ink-2); }
+.more { display: flex; align-items: center; gap: 14px; padding-top: 16px; }
 
-/* toolbar, forms */
-.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.toolbar .grow { flex: 1 1 220px; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field > label, .field > .lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.field input, .field select, .field textarea, .toolbar input, .toolbar select { padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); width: 100%; min-width: 0; }
-.toolbar input, .toolbar select { width: auto; }
+/* filters, forms */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.toolbar + .tblwrap, .toolbar + .empty { margin-top: 12px; }
+.filters .grow { flex: 0 1 320px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field > label, .field > .lbl { color: var(--ink-2); }
+.field input:not([type="checkbox"]), .field select, .field textarea, .toolbar input, .toolbar select { height: 40px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--paper); width: 100%; min-width: 0; }
+.field textarea { height: auto; padding: 9px 10px; }
+.toolbar input, .toolbar select { width: auto; } .toolbar select { max-width: 260px; }
 .field input:focus, .field select:focus, .field textarea:focus, .toolbar input:focus, .toolbar select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
-.field .hint { font-size: 12px; color: var(--ink-3); font-weight: 400; }
-.field.bad input, .field.bad select { border-color: var(--over-fg); } .err { color: var(--over-fg); font-size: 13px; font-weight: 600; }
-.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.checks { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-.checks label { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--ink); }
+.field [disabled] { color: var(--ink-2); background: var(--surface-2); opacity: 1; }
+.hint { font-size: 14px; color: var(--ink-3); } .what { margin: 0; } .what .plate { margin-right: 6px; }
+.field.bad input, .field.bad select { border-color: var(--over-fg); } .err { color: var(--over-fg); font-weight: 600; } .err:empty { display: none; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+input[type="checkbox"] { width: 17px; height: 17px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.checks { display: flex; flex-direction: column; max-height: 176px; overflow: auto; border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 0; }
+.checks label, .check { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; } .checks label { padding: 5px 10px; } .checks > .hint { padding: 5px 10px; }
 
 /* dialog, toast, tooltip */
-dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); scroll-padding-bottom: 84px; border: 0; border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
-dialog::backdrop { background: rgba(8,16,26,.55); }
-.dlg-h { display: flex; align-items: center; gap: 10px; padding: 16px 20px 8px; } .dlg-h h2 { font: 600 20px/1.2 var(--font); flex: 1; }
-.dlg-b { padding: 8px 20px 4px; display: flex; flex-direction: column; gap: 12px; }
-.dlg-f { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 14px 20px 18px; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); }
-.dlg-f .err { flex: 1 1 200px; } .dlg-f .err:empty { flex: 0 0 0; }
-#toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 10px; font-weight: 600; z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 24px); }
+dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); scroll-padding-bottom: 84px; border: 0; border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: var(--float); }
+dialog::backdrop { background: rgba(8, 16, 26, .45); }
+.dlg-h { display: flex; align-items: center; gap: 10px; padding: 18px 16px 6px 24px; } .dlg-h h2 { font-size: 20px; line-height: 1.25; flex: 1; }
+.dlg-b { padding: 10px 24px 8px; display: flex; flex-direction: column; gap: 14px; }
+.dlg-f { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 14px 24px 18px; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); }
+.dlg-f .err { flex: 1 1 200px; }
+.dlg-f .dlg-del { margin: 0 auto 0 -14px; }
+.dlg-f .btn.danger:not(.quiet) { background: var(--over-solid); border-color: var(--over-solid); color: #fff; }
+#toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px; font-weight: 600; z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 24px); }
 #toast.on { opacity: 1; }
-#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px; box-shadow: 0 6px 20px rgba(0,0,0,.2); font-size: 13px; display: none; max-width: 260px; }
-#tip b { font-size: 15px; } #tip .k { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px; padding: 7px 10px; box-shadow: var(--float); font-size: 14px; display: none; max-width: 260px; }
+#tip .k { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 
-/* lists, meters, charts */
-.al { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.al:last-child { border-bottom: 0; }
-.al-sev { align-self: stretch; border-radius: 2px; background: var(--neu-fg); } .al-sev.over { background: var(--over-fg); } .al-sev.soon { background: #d89a00; } .al-sev.ok { background: var(--ok-fg); }
-.al-t { font-weight: 600; } .al-s { font-size: 13px; color: var(--ink-2); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: center; justify-items: start; margin-top: 2px; }
-.meter { height: 6px; border-radius: 3px; background: var(--neu-bg); overflow: hidden; min-width: 70px; } .meter i { display: block; height: 100%; background: var(--ok-fg); } .meter i.soon { background: #d89a00; } .meter i.over { background: var(--over-fg); }
+/* lists, charts */
+.al { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 10px; margin: 0 -10px; border-bottom: 1px solid var(--line); }
+.card-h + .al { border-top: 1px solid var(--line-2); }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { fill: var(--ink-2); font: 12.5px var(--font); } .chart text.vl { fill: var(--ink); font-weight: 600; }
 .chart .gl { stroke: var(--grid); stroke-width: 1; } .chart .ax { stroke: var(--axis); stroke-width: 1; }
 .chart .m { outline: none; } .chart .m:hover .b, .chart .m:focus .b { filter: brightness(1.14); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--ink-2); margin-top: 8px; } .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+details.tv { margin-top: 10px; } details.tv summary { cursor: pointer; color: var(--ink-2); } details.tv .tbl { margin-top: 6px; } details.tv .tbl th, details.tv .tbl td { padding: 5px 10px; }
+.hbar { display: grid; grid-template-columns: min(var(--l), 160px) minmax(0, 1fr) var(--v); gap: 12px; align-items: center; padding: 6px 0; }
 .hbar:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 8px; } .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-details.tv { margin-top: 8px; font-size: 13px; } details.tv summary { cursor: pointer; color: var(--ink-2); } details.tv .tbl th, details.tv .tbl td { padding: 4px 8px; }
-.hbar { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 14px; }
-.hbar .track { height: 14px; border-radius: 0 4px 4px 0; position: relative; } .hbar .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; }
-.hbar .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-.empty { text-align: center; padding: 28px 12px; color: var(--ink-2); } .empty h3 { font-size: 18px; color: var(--ink); margin-bottom: 4px; }
-.tabs { display: flex; gap: 4px; flex-wrap: wrap; } .tabs button { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); font-weight: 600; cursor: pointer; color: var(--ink-2); }
-.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.vhead { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; } .vhead .plate b { font-size: 24px; padding: 6px 10px 5px; }
-.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; } .kv dt { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; } .kv dd { margin: 0; font-weight: 600; }
+.hbar .track i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; }
+.hbar .v { font-variant-numeric: tabular-nums; text-align: right; }
+.empty { padding: 16px 0; color: var(--ink-2); } .empty h3 { font-size: 17px; color: var(--ink); margin-bottom: 4px; }
+.card.empty { background: var(--surface-2); border-radius: 10px; padding: 44px 24px; text-align: center; } .card.empty p { max-width: 520px; margin: 0 auto 16px; } .card.empty p:last-child { margin-bottom: 0; }
+.tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line-2); margin-bottom: -16px; }
+.tabs button { padding: 0 0 9px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-2); white-space: nowrap; }
+.tabs button:hover { color: var(--ink); } .tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 24px; margin: 0; } .kv dt { color: var(--ink-3); } .kv dd { margin: 1px 0 0; overflow-wrap: anywhere; } .kv .linkbtn { margin-left: 6px; }
 
 /* drivers */
-.who { font-weight: 600; text-decoration: none; } .who:hover { text-decoration: underline; }
-.tbl .who { white-space: nowrap; }
-.ava { width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft); color: var(--info-fg); display: grid; place-items: center; font: 700 19px/1 var(--cond); letter-spacing: .03em; flex: none; }
-.check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
-.docrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.who { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; } .who:hover { color: var(--accent); text-decoration-color: currentColor; }
+.tbl .who { white-space: nowrap; } .ttl .who { font-weight: 600; }
+.docrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .docrow-t { grid-column: 1 / -1; font-weight: 600; }
 .docrow .check { grid-column: 1 / -1; }
 
 /* photos of documents */
-.ph-btn { min-width: 38px; }
+.btn.ph-btn { min-width: 32px; padding: 0 7px; color: var(--ink-3); font-weight: 400; } .btn.ph-btn:hover { color: var(--ink); }
 .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
-.ph { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.ph { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .ph a { display: block; } .ph img { display: block; width: 100%; height: 170px; object-fit: contain; background: var(--surface-2); }
 .ph-x { display: flex; align-items: center; justify-content: center; gap: 8px; height: 170px; background: var(--surface-2); color: var(--ink-2); text-align: center; padding: 0 10px; }
-.ph figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px 4px 10px; font-size: 13px; min-height: 44px; }
+.ph figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px 4px 10px; font-size: 14px; min-height: 44px; }
 .ph figcaption > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-.banner-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* phones: rail becomes a bottom bar, tables become cards */
-@media (max-width: 900px) {
+@media (min-width: 941px) {
+  .t-veh td.ttl .tdc { min-width: 0; } .t-veh .c-veh .tdc { min-width: 140px; }
+  .tbl .num + :not(.num) { padding-left: 28px; } .tbl td.act .btn.sm:not(:last-child) { margin-right: 4px; }
+}
+@media (max-width: 1180px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .top, #banner, #view { padding-left: 28px; padding-right: 28px; }
+}
+/* half a screen, small laptops: a slim rail, so that the tables still fit */
+@media (min-width: 941px) and (max-width: 1120px) {
+  .app { grid-template-columns: 96px minmax(0, 1fr); } .rail { padding: 20px 6px; } .brand { justify-content: center; padding: 0 0 16px; } .brand-name, .rail-foot { display: none; }
+  .nav a { flex-direction: column; gap: 3px; padding: 9px 2px 7px 5px; font-size: 13px; } .nav .badge { position: absolute; top: 5px; left: calc(50% + 14px); margin: 0; font-size: 13px; }
+  .cols { gap: 40px 36px; } .tbl td.ttl .tdc { min-width: 110px; } .vn { display: block; margin: 2px 0 0; }
+}
+/* phones and tablets held upright: the rail becomes a bottom bar, a table row becomes a few lines */
+@media (max-width: 940px) {
   .cols { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 820px) {
-  .app { grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; }
-  .rail { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; top: auto; height: auto; flex-direction: row; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-2); }
+  .app { display: block; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .rail { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; top: auto; height: auto; overflow: visible; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--line-2); background: var(--paper); }
   .brand, .rail-foot { display: none; }
-  .nav { flex-direction: row; width: 100%; justify-content: space-around; }
-  .nav { gap: 0; }
-  .al-s { display: flex; flex-wrap: wrap; gap: 3px 8px; } .al-x { flex-basis: 100%; }
-  .nav a { flex-direction: column; gap: 2px; font: 600 11px/1.3 var(--cond); padding: 4px 0; flex: 1 1 auto; min-width: 36px; align-items: center; text-align: center; }
-  .nav a .nl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .nav a[aria-current="page"]::before { display: none; }
-  .nav .badge { position: absolute; top: 0; left: calc(50% + 3px); margin: 0; min-width: 16px; padding: 0 4px; font: 600 10.5px/16px var(--font); }
-  .top, #view { padding-left: 16px; padding-right: 16px; } .banner { margin: 10px 16px 0; }
-  .top h1 { font-size: 26px; } #toast { bottom: 84px; }
-  .row2, .row3 { grid-template-columns: minmax(0, 1fr); }
-  .toolbar + .tblwrap { margin-top: 12px; }
+  .nav { flex-direction: row; gap: 0; position: relative; }
+  .nav > a, .nav-more { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 9px 1px 8px; border: 0; border-radius: 0; background: none; font-size: 12px; line-height: 1.25; text-align: center; cursor: pointer; }
+  .nav > a svg.i, .nav-more svg.i { width: 21px; height: 21px; }
+  .nav .nl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav > a[aria-current="page"], .nav-more.on { color: var(--ink); font-weight: 600; background: none; box-shadow: none; }
+  .nav > a[aria-current="page"]::before, .nav-more.on::before { content: ""; position: absolute; left: 22%; right: 22%; top: -1px; bottom: auto; width: auto; height: 4px; border-radius: 0 0 3px 3px; background: var(--mark); }
+  .nav > a .badge, .nav-more .badge { position: absolute; top: 5px; left: calc(50% + 7px); margin: 0; min-width: 17px; padding: 0 4px; border-radius: 9px; background: var(--over-solid); color: #fff; font-size: 11px; line-height: 17px; }
+  .nav-x { display: none; position: absolute; right: 8px; bottom: calc(100% + 8px); width: 230px; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--float); }
+  .nav-x.open { display: flex; } .nav-x a { min-height: 46px; font-size: 16px; }
+  .nav-x a[aria-current="page"] { background: var(--surface-2); box-shadow: none; }
+  .top, #banner, #view { padding-left: 16px; padding-right: 16px; }
+  .top { padding-top: 16px; } .top h1 { font-size: 22px; gap: 6px 10px; } #view { padding-top: 20px; padding-bottom: 28px; gap: 32px; } #toast { bottom: 76px; }
+  #banner .banner { margin-top: 12px; flex-wrap: nowrap; padding: 6px 6px 6px 12px; } #banner .banner.warn, #banner .banner.long { flex-wrap: wrap; padding: 10px 12px; }
+  .btn.slim { padding: 0 10px; } .btn.slim span { display: none; }
+  .btn.sm { min-height: 36px; } .icon-btn { width: 40px; height: 40px; }
+  .field input:not([type="checkbox"]), .field select, .field textarea, .toolbar input, .toolbar select { font-size: 16px; } /* smaller text makes iPhones zoom in */
+  dialog { scroll-padding-bottom: 132px; } .dlg-h { padding: 14px 8px 4px 18px; } .dlg-b { padding: 8px 18px; } .dlg-f { padding: 12px 18px 16px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; } .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kpi-v { font-size: 26px; }
+  .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .tabs { gap: 18px; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px; } .tabs button { margin-bottom: 0; }
+  .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters .grow, .filters select:first-of-type:nth-last-of-type(odd) { grid-column: 1 / -1; } .filters select { width: 100%; max-width: none; }
+  .hbar { grid-template-columns: min(var(--l), 110px) minmax(0, 1fr) var(--v); }
+
+  .al { grid-template-columns: minmax(0, 1fr) auto; padding: 11px 16px; margin: 0 -16px; } .al-w { grid-area: 1 / 1; } .al-m { grid-area: 2 / 1; } .al > :last-child { grid-area: 1 / 2 / 3 / 3; }
+
+  /* tables without a layout of their own stay tables: they slide sideways and keep the first column in sight */
+  .tblwrap { margin: 0 -16px; } .tbl:not(.rt) th:first-child, .tbl:not(.rt) td:first-child { padding-left: 16px; } .tbl:not(.rt) th:last-child, .tbl:not(.rt) td:last-child { padding-right: 16px; }
+  .tbl:not(.rt) th:first-child, .tbl:not(.rt) td:first-child { position: sticky; left: 0; background: var(--paper); } .tbl:not(.rt) td.ttl .tdc { min-width: 0; } .vn { display: none; }
+  /* the others: thead away, one grid per row. The four columns: first small thing, second small thing, the rest, what is on the right */
+  .rt, .rt tbody, .rt tfoot { display: block; } .rt thead { display: none; }
+  .rt tbody tr { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, max-content) minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  .rt tbody td { display: block; padding: 0; border: 0; text-align: left; }
+  .rt tbody td.off { display: none; } .rt tbody tr:hover td { background: none; } .rt .act .icon-btn, .rt .act .ph-btn { width: 36px; min-width: 36px; height: 36px; } .rt .act .icon-btn { margin-right: -9px; }
+  .rt td.ttl { grid-area: 1 / 1 / 2 / 4; font-weight: 600; } .rt td.ttl .tdc { min-width: 0; } .rt td.ttl .sub { font-weight: 400; } .rt td.act { grid-area: 1 / 4 / 4 / 5; }
+  .rt tfoot tr { display: flex; justify-content: space-between; padding: 14px 16px 0; } .rt tfoot td { padding: 0; } .rt tfoot td:empty { display: none; }
   .tbl .who { white-space: normal; }
-  table.rt thead { display: none; } table.rt, table.rt tbody, table.rt tr, table.rt td { display: block; width: 100%; }
-  table.rt tr { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; background: var(--surface); }
-  table.rt td { border: 0; padding: 4px 0; text-align: left !important; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-  table.rt td::before { content: attr(data-l); font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; flex: none; }
-  table.rt td.act { justify-content: flex-end; } table.rt td.act::before, table.rt td[data-l=""]::before { content: none; }
-  table.rt td .tdc { text-align: right; }
-  table.rt td.ttl { display: block; order: -1; padding: 2px 0 6px; font-weight: 600; font-size: 15px; }
-  table.rt td.ttl::before { content: none; } table.rt td.ttl .tdc { text-align: left; min-width: 0; }
-  table.rt td.act { order: 99; }
-  .tbl td .meter { margin-left: auto; }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .chart .plot { overflow-x: auto; direction: rtl; } .chart .plot svg { direction: ltr; min-width: 460px; }
-  .hbar { grid-template-columns: minmax(70px, 110px) minmax(0, 1fr) auto; }
+  /* plan and documents: whose and when, what, in what state; the buttons beside them, one above the other */
+  .t-plan .c-v, .t-docs .c-v { grid-area: 1 / 1; } .t-plan .c-next, .t-docs .c-exp { grid-area: 1 / 2 / 2 / 4; } .t-plan td.ttl, .t-docs td.ttl { grid-area: 2 / 1 / 3 / 4; } .t-plan .c-status, .t-docs .c-status { grid-area: 3 / 1 / 4 / 4; }
+  .t-plan.own td.ttl, .t-docs.own td.ttl { grid-area: 1 / 1 / 2 / 4; } .t-plan.own .c-status, .t-docs.own .c-status { grid-area: 2 / 1 / 3 / 4; } .t-plan.own .c-next, .t-docs.own .c-exp { grid-area: 3 / 1 / 4 / 4; }
+  .t-plan td.act, .t-docs td.act, .t-plan td.act .tdc, .t-docs td.act .tdc { display: contents; } .t-plan .act button, .t-docs .act button { grid-area: 2 / 4 / 4 / 5; justify-self: end; }
+  .t-plan .act button:last-child, .t-docs .act .ph-btn { grid-row: 1; margin-top: -6px; margin-bottom: -6px; } .t-docs .act .ph-btn { margin-right: -9px; }
+  .t-plan .c-last, .t-plan .ttl .sub, .t-plan:not(.own) .c-next .sub, .t-docs .c-nr { display: none; } .tel { display: inline; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+  .rt .c-next, .rt .c-exp, .rt .c-first, .t-ord .c-date, .t-ord .c-km, .t-ord .c-status, .t-veh .c-km, .t-veh .c-driver, .t-users .c-created { color: var(--ink-3); font-size: 14px; }
+  .rt .c-next::before, .rt .c-exp::before, .rt .c-first::before, .t-users .c-created::before { content: attr(data-l) " "; } .rt .c-next div, .rt .c-exp div, .rt .c-first div, .rt .c-next .sub, .rt .c-first .sub, .t-users .c-created div { display: inline; } .c-next .sub::before, .c-first .sub::before { content: ", "; }
+  /* work orders: whose, when, at how many km or in what state, how much; then what was done */
+  .t-ord .c-v { grid-area: 1 / 1; } .t-ord .c-date { grid-area: 1 / 2; } .t-ord .c-km, .t-ord .c-status { grid-area: 1 / 3; } .t-ord .c-cost { grid-area: 1 / 4; text-align: right; } .t-ord td.ttl { grid-area: 2 / 1 / 3 / 4; } .t-ord td.act { grid-area: 2 / 4; justify-self: end; }
+  .t-ord.own .c-date { grid-area: 1 / 1; } .t-ord.own .c-km, .t-ord.own .c-status { grid-area: 1 / 2 / 2 / 4; } .t-ord .c-km::after { content: " km"; } .t-ord .c-km div { display: inline; }
+  .t-veh td.ttl { grid-area: 1 / 1; align-self: start; padding-top: 1px; } .t-veh .c-veh { grid-area: 1 / 2 / 2 / 4; } .t-veh .c-due { grid-area: 2 / 1 / 3 / 4; } .t-veh .c-km { grid-area: 3 / 1; } .t-veh .c-driver { grid-area: 3 / 2 / 4 / 4; } .t-veh .c-driver .who { color: inherit; } .t-veh .c-status { grid-area: 4 / 1 / 5 / 4; }
+  .t-drv .c-veh { grid-area: 2 / 1; } .t-drv .c-docs { grid-area: 2 / 2 / 3 / 4; } .t-drv .c-docs .tdc { display: block; } .t-drv .chip + .chip { margin-left: 10px; } .t-drv .c-docs .sub { display: inline; } .t-drv .c-docs .sub::before { content: ", "; } .t-drv .c-first { grid-area: 3 / 1 / 4 / 4; } .t-drv .c-status { grid-area: 4 / 1 / 5 / 4; }
+  .t-users td.ttl { grid-area: 1 / 1 / 2 / 5; } .t-users .c-role { grid-area: 2 / 1; } .t-users .c-created { grid-area: 2 / 2 / 3 / 5; } .t-users td.act { grid-area: 3 / 1 / 4 / 5; margin: 4px 0 0; } .t-users td.act .tdc { justify-content: flex-start; flex-wrap: wrap; gap: 6px; } .t-users td.act .tdc:empty { display: none; }
 }
+@media (min-width: 621px) and (max-width: 940px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpis > .kpi:last-child:nth-child(odd) { grid-column: auto; } }
+@media (max-width: 620px) { .row2, .row3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 350px) { .nav > a, .nav-more { font-size: 11px; } .t-ord .c-km, .t-ord .c-status { grid-area: 3 / 1 / 4 / 4; } }
 
 /* online mode: full-screen steps (set-up, sign in, waiting for approval) and the side-bar footer */
 body.gated .app { display: none; }
-#gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+#gate { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; }
 #gate[hidden] { display: none; }
-.gate-card { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+.gate-card { width: min(380px, 100%); display: flex; flex-direction: column; gap: 14px; }
 .gate-card.wide { width: min(660px, 100%); }
-.gate-card h1 { font: 600 28px/1.1 var(--cond); letter-spacing: .01em; text-transform: uppercase; }
+.gate-card h1 { font-size: 26px; line-height: 1.25; margin-top: 18px; }
 .gate-brand { display: flex; align-items: center; gap: 10px; }
-.gate-brand .brand-mark { flex: none; }
-.gate-name { font: 600 19px/1.05 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
-.gate-note { padding: 9px 12px; border-radius: 8px; background: var(--info-bg); color: var(--info-fg); font-weight: 500; font-size: 14px; }
-.gate-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.gate-alt { margin: 0; color: var(--ink-2); } .gate-fine { margin: 0; font-size: 12px; color: var(--ink-3); }
+.gate-name { font-weight: 600; font-size: 16px; }
+.gate-note { padding: 9px 12px; border-radius: 6px; background: var(--surface-2); }
+.gate-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.gate-alt { margin: 0; color: var(--ink-2); } .gate-fine { margin: 0; font-size: 14px; color: var(--ink-3); }
 .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 9px; } .steps li::marker { font-weight: 600; color: var(--ink-2); }
-.steps .btn { margin-left: 6px; vertical-align: 1px; }
-.linkbtn { all: unset; color: var(--accent); cursor: pointer; text-decoration: underline; font-weight: 500; }
-.linkbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
-.rail-foot .linkbtn { color: var(--rail-bar); display: inline-block; margin-top: 6px; }
-.foot-user { color: var(--rail-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps .btn { margin-left: 6px; vertical-align: 1px; } .steps li > .btn:first-child { margin-left: 0; }
+.rail-foot .linkbtn { display: inline-block; margin-top: 6px; }
+.foot-user { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 </style>
 </head>
@@ -322,7 +373,7 @@ body.gated .app { display: none; }
   F.pl = (n, one, many) => {
     if (n === 1) return '1 ' + one;
     const m = n % 100;
-    return n + ((m >= 1 && m < 20) ? ' ' : ' de ') + many;
+    return n + (n === 0 || (m >= 1 && m < 20) ? ' ' : ' de ') + many;
   };
 
   F.uid = p => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -364,13 +415,14 @@ body.gated .app { display: none; }
     alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
-    gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',
     minus: '<path d="M6 12h12"/>',
     wrench: '<circle cx="16.5" cy="7.5" r="3.5"/><path d="M14 10L4 20"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
     back: '<path d="M15 6l-6 6 6 6"/>',
     up: '<path d="M12 20V9M7 13l5-5 5 5"/>',
-    sortn: '<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>'
+    asc: '<path d="M12 19V6M7 11l5-5 5 5"/>',
+    desc: '<path d="M12 5v13M7 13l5 5 5-5"/>',
+    dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
   };
   F.icon = name => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || '') + '</svg>';
 })(window.F = window.F || {});
@@ -553,12 +605,6 @@ body.gated .app { display: none; }
     if (remDays != null) c.push(remDays);
     if (remKm != null) c.push(remKm < 0 ? (kpd > 0 ? remKm / kpd : -1) : (estDays != null ? estDays : remKm / 300));
     return { status: status, remDays: remDays, remKm: remKm, dueDate: dueDate, dueKm: dueKm, nextDate: nextDate, sortDays: c.length ? Math.min.apply(null, c) : 99999 };
-  };
-  F.remText = i => {
-    const a = [];
-    if (i.remKm != null) a.push(F.num(i.remKm) + ' km');
-    if (i.remDays != null) a.push(i.remDays + ' zile');
-    return a.length ? a.join(' · ') : '—';
   };
   F.docInfo = (d, set, today) => {
     if (!d.expiry) return { rem: null, status: 'none' }; // a driver's document that does not expire
@@ -1281,29 +1327,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     close() { const d = F.dlg.el(); if (typeof d.close === 'function' && d.open) d.close(); else d.removeAttribute('open'); }
   };
-  F.btns = (okLabel, cancel) => (cancel === false ? '' : '<button type="button" class="btn" data-act="close">Anulează</button>') + '<button type="submit" class="btn primary">' + E(okLabel) + '</button>';
+  // del: [action, id] adds "Șterge" on the left of an edit window; lists have no delete buttons of their own. extra: html of one more button.
+  F.btns = (okLabel, cancel, del, extra) => (del ? '<button type="button" class="btn quiet danger dlg-del" data-act="' + del[0] + '" data-id="' + E(del[1]) + '">Șterge</button>' : '') + (extra || '') + (cancel === false ? '' : '<button type="button" class="btn" data-act="close">Anulează</button>') + '<button type="submit" class="btn primary">' + E(okLabel) + '</button>';
   F.confirm = (title, text, ok, danger) => new Promise(res => {
     F.dlg.open(title, '<p style="margin:0">' + text + '</p>',
       '<button type="button" class="btn" data-act="close">Anulează</button><button type="button" class="btn ' + (danger ? 'danger' : 'primary') + '" data-act="yes">' + E(ok) + '</button>', 'confirm');
     F.dlg.resolve = res;
   });
 
-  F.chip = (cls, icon, label) => '<span class="chip ' + cls + '">' + F.icon(icon) + E(label) + '</span>';
+  // A state. Normal ones are plain grey words; those that ask for something to be done get a colour and an icon (style.css).
+  // name: what the state is called, for screen readers, when the visible words do not already say it.
+  F.chip = (cls, icon, label, name) => '<span class="chip ' + cls + '">' + F.icon(icon) + E(label) + (name && String(label).indexOf(name) < 0 ? '<span class="sr"> (' + E(name) + ')</span>' : '') + '</span>';
   F.plate = p => '<span class="plate"><b>' + E(p) + '</b></span>';
-  const chipOf = m => F.chip(m.cls, m.icon, m.label);
+  const chipOf = (m, text) => F.chip(m.cls, m.icon, text || m.label, m.label);
   F.vchip = v => chipOf(F.V_STATUS[v.status] || F.V_STATUS.activ);
-  F.pchip = s => chipOf(F.PSTAT[s] || F.PSTAT.nodata);
-  F.dchip = s => chipOf(F.DSTAT[s]);
+  F.pchip = i => chipOf(F.PSTAT[i.status] || F.PSTAT.nodata, F.dueText(i)); // i: planInfo, docInfo
+  F.dchip = i => chipOf(F.DSTAT[i.status], F.docText(i));
   F.ochip = s => chipOf(F.O_STATUS[s] || F.O_STATUS.planificata);
-  F.usage = (p, i) => {
-    let f = 0;
-    if (i.remKm != null && p.intKm) f = Math.max(f, (p.intKm - i.remKm) / p.intKm);
-    if (i.remDays != null && p.intMonths) f = Math.max(f, 1 - i.remDays / (p.intMonths * 30.44));
-    const cls = i.status === 'over' ? 'over' : i.status === 'soon' ? 'soon' : '';
-    return '<div class="meter" role="img" aria-label="' + Math.round(f * 100) + '% din interval consumat"><i class="' + cls + '" style="width:' + Math.max(2, Math.min(100, f * 100)).toFixed(0) + '%"></i></div>';
-  };
 
-  // cols: [{k, l, r(row) -> html, s(row) -> sort value, num, act}]. sort: {k, dir}. view names the sort state in the click handler.
+  // cols: [{k, l, r(row) -> html, s(row) -> sort value, num, act, off(row) -> not worth a line on a phone}]. sort: {k, dir}. view names the sort state
+  // in the click handler. cls: how a row is laid out on a phone (style.css); without it the table stays a table and slides sideways.
+  // long: show the first rows only, with a button for more.
+  const STEP = 50;
   F.table = o => {
     let rows = o.rows.slice();
     const sc = o.sort && o.cols.find(c => c.k === o.sort.k && c.s);
@@ -1311,15 +1356,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const d = o.sort.dir === 'desc' ? -1 : 1;
       rows.sort((a, b) => { const x = sc.s(a), y = sc.s(b); return (x < y ? -1 : x > y ? 1 : 0) * d; });
     }
+    const total = rows.length, lim = o.long ? Math.max(STEP, F.ui.more[o.view] || 0) : total;
+    if (total > lim) rows = rows.slice(0, lim);
     const th = o.cols.map(c => {
-      const cls = c.num ? ' class="num"' : '';
+      const cls = ' class="c-' + c.k + (c.num ? ' num' : '') + '"';
       if (!c.s) return '<th' + cls + '>' + E(c.l) + '</th>';
       const on = o.sort && o.sort.k === c.k;
       return '<th' + cls + (on ? ' aria-sort="' + (o.sort.dir === 'desc' ? 'descending' : 'ascending') + '"' : '') + '><button type="button" data-act="sort" data-view="' + o.view + '" data-k="' + c.k + '">' + E(c.l) +
-        (on ? F.icon(o.sort.dir === 'desc' ? 'down' : 'up') : '') + '</button></th>';
+        (on ? F.icon(o.sort.dir === 'desc' ? 'desc' : 'asc') : '') + '</button></th>';
     }).join('');
-    const body = rows.map(r => '<tr>' + o.cols.map(c => '<td class="' + (c.act ? 'act' : c.num ? 'num' : c.title ? 'ttl' : '') + '" data-l="' + E(c.act ? '' : c.l) + '"><div class="tdc">' + c.r(r) + '</div></td>').join('') + '</tr>').join('');
-    return '<div class="tblwrap"><table class="tbl rt"><thead><tr>' + th + '</tr></thead><tbody>' + body + '</tbody>' + (o.foot ? '<tfoot>' + o.foot + '</tfoot>' : '') + '</table></div>';
+    const body = rows.map(r => '<tr>' + o.cols.map(c => '<td class="c-' + c.k + (c.act ? ' act' : c.num ? ' num' : c.title ? ' ttl' : '') + (c.off && c.off(r) ? ' off' : '') + '" data-l="' + E(c.act ? '' : c.l) + '"><div class="tdc">' + c.r(r) + '</div></td>').join('') + '</tr>').join('');
+    const more = total > lim ? '<div class="more"><button type="button" class="btn" data-act="more" data-view="' + o.view + '" data-n="' + (lim + STEP) + '">Arată încă ' + Math.min(STEP, total - lim) + '</button><span class="muted">' + lim + ' din ' + total + '</span></div>' : '';
+    return '<div class="tblwrap"><table class="tbl' + (o.cls ? ' rt ' + o.cls : '') + '"><thead><tr>' + th + '</tr></thead><tbody>' + body + '</tbody>' + (o.foot ? '<tfoot>' + o.foot + '</tfoot>' : '') + '</table></div>' + more;
   };
 
   const attrs = o => (o.req ? ' required' : '') + (o.attrs ? ' ' + o.attrs : '');
@@ -1338,55 +1386,67 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const topRound = (x, y, w, h, r) => { r = Math.min(r, h, w / 2); return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; };
   const tip = (t, rows) => ' data-tip="' + E(JSON.stringify({ t: t, r: rows })) + '"';
 
-  F.charts = {
-    // o: {cols:[{label, vals:[...]}], series:[{name, color}], aria, unit}
-    columns(o) {
-      const W = 560, H = 250, ml = 46, mr = 8, mt = 22, mb = 28, pw = W - ml - mr, ph = H - mt - mb;
-      const tot = o.cols.map(c => c.vals.reduce((a, b) => a + b, 0)), nz = nice(Math.max.apply(null, tot.concat([1])));
-      const y = v => mt + ph - (v / nz.max) * ph, slot = pw / o.cols.length, bw = Math.min(24, slot * 0.6);
-      const lab = v => (nz.max >= 10000 ? F.dec(v / 1000, v % 1000 ? 1 : 0) + 'K' : F.num(v));
-      let g = '';
-      for (let t = 0; t <= nz.max + 1e-6; t += nz.step) g += '<line class="' + (t ? 'gl' : 'ax') + '" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/><text x="' + (ml - 6) + '" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end">' + lab(t) + '</text>';
-      const maxI = tot.indexOf(Math.max.apply(null, tot));
-      o.cols.forEach((c, i) => {
-        const cx = ml + slot * i + slot / 2, x0 = cx - bw / 2, lastNz = c.vals.reduce((a, v, k) => (v > 0 ? k : a), -1);
-        let acc = 0, bars = '';
-        c.vals.forEach((v, k) => {
-          if (v <= 0) return;
-          const top = y(acc + v), h = y(acc) - top, gap = k === lastNz ? 0 : 2, col = o.series[k].color;
-          bars += k === lastNz ? '<path class="b" fill="' + col + '" d="' + topRound(x0, top, bw, Math.max(1, h), 4) + '"/>'
-            : '<rect class="b" fill="' + col + '" x="' + x0.toFixed(1) + '" y="' + (top + gap).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h - gap).toFixed(1) + '"/>';
-          acc += v;
-        });
-        const rows = o.series.map((s, k) => ['s' + (k + 1), s.name, F.money(c.vals[k])]).concat([['', 'Total', F.money(tot[i])]]);
-        g += '<g class="m" tabindex="0"' + tip(c.label, rows) + '>' + bars + '<rect x="' + (cx - slot / 2).toFixed(1) + '" y="' + mt + '" width="' + slot.toFixed(1) + '" height="' + ph + '" fill="transparent"/></g>' +
-          '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + E(i === 0 || /^ian /.test(c.label) ? c.label : c.label.split(' ')[0]) + '</text>';
-        if (i === maxI && tot[i] > 0) g += '<text class="vl" x="' + cx.toFixed(1) + '" y="' + (y(tot[i]) - 6).toFixed(1) + '" text-anchor="middle">' + F.num(tot[i]) + '</text>';
+  const sum = c => c.vals.reduce((a, b) => a + b, 0);
+  // The columns, W pixels wide. Months that would touch are named every second or third time, always with January; the year goes below.
+  const drawColumns = (o, W) => {
+    const tot = o.cols.map(sum), nz = nice(Math.max.apply(null, tot.concat([1]))), ticks = [];
+    for (let t = 0; t <= nz.max + 1e-6; t += nz.step) ticks.push(t);
+    const lab = v => (v && nz.max >= 10000 ? F.dec(v / 1000, v % 1000 ? 1 : 0) + 'K' : F.num(v));
+    const H = W < 460 ? 230 : 260, ml = Math.ceil(10 + 7.5 * Math.max.apply(null, ticks.map(t => lab(t).length))), mt = 22, mb = 42, ph = H - mt - mb;
+    const y = v => mt + ph - (v / nz.max) * ph, slot = (W - ml) / o.cols.length, bw = Math.min(24, slot * 0.6);
+    let g = ticks.map(t => '<line class="' + (t ? 'gl' : 'ax') + '" x1="' + ml + '" x2="' + W + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/><text x="' + (ml - 8) + '" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end">' + lab(t) + '</text>').join('');
+    const maxI = tot.indexOf(Math.max.apply(null, tot)), isJan = c => /^ian /.test(c.label), jan = Math.max(0, o.cols.findIndex(isJan)), every = Math.ceil(25 / slot);
+    o.cols.forEach((c, i) => {
+      const cx = ml + slot * i + slot / 2, x0 = cx - bw / 2, lastNz = c.vals.reduce((a, v, k) => (v > 0 ? k : a), -1);
+      let acc = 0, bars = '';
+      c.vals.forEach((v, k) => {
+        if (v <= 0) return;
+        const top = y(acc + v), h = y(acc) - top, gap = k === lastNz ? 0 : 2, col = o.series[k].color;
+        bars += k === lastNz ? '<path class="b" fill="' + col + '" d="' + topRound(x0, top, bw, Math.max(1, h), 4) + '"/>'
+          : '<rect class="b" fill="' + col + '" x="' + x0.toFixed(1) + '" y="' + (top + gap).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h - gap).toFixed(1) + '"/>';
+        acc += v;
       });
+      const rows = o.series.map((s, k) => ['s' + (k + 1), s.name, F.money(c.vals[k])]).concat([['', 'Total', F.money(tot[i])]]);
+      g += '<g class="m" tabindex="0"' + tip(c.label, rows) + '>' + bars + '<rect x="' + (cx - slot / 2).toFixed(1) + '" y="' + mt + '" width="' + slot.toFixed(1) + '" height="' + ph + '" fill="transparent"/></g>';
+      const my = c.label.split(' '), under = (t, at) => '<text x="' + cx.toFixed(1) + '" y="' + at + '" text-anchor="middle">' + E(t) + '</text>';
+      if ((i - jan) % every === 0) g += under(my[0], H - 24) + (isJan(c) || i === jan || (i === jan % every && (jan - i) * slot > 40) ? under('20' + my[1], H - 8) : '');
+      if (i === maxI && tot[i] > 0) g += '<text class="vl" x="' + Math.min(W - 22, Math.max(ml + 22, cx)).toFixed(1) + '" y="' + (y(tot[i]) - 6).toFixed(1) + '" text-anchor="middle">' + F.num(tot[i]) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + E(o.aria) + '">' + g + '</svg>';
+  };
+  const fit = el => { const w = Math.round(el.clientWidth); if (w && w !== el.drawn) { el.drawn = w; el.innerHTML = drawColumns(JSON.parse(el.dataset.chart), w); } };
+  const resized = new ResizeObserver(list => requestAnimationFrame(() => list.forEach(x => fit(x.target))));
+
+  F.charts = {
+    // o: {cols:[{label, vals:[...]}], series:[{name, color}], aria}. The drawing is added by F.charts.fit, once the page knows how wide it is.
+    columns(o) {
       const legend = o.series.map(s => '<span><i style="background:' + s.color + '"></i>' + E(s.name) + '</span>').join('');
       const tv = '<table class="tbl"><thead><tr><th>Luna</th>' + o.series.map(s => '<th class="num">' + E(s.name) + '</th>').join('') + '<th class="num">Total</th></tr></thead><tbody>' +
-        o.cols.map((c, i) => '<tr><td>' + E(c.label) + '</td>' + c.vals.map(v => '<td class="num">' + F.num(v) + '</td>').join('') + '<td class="num">' + F.num(tot[i]) + '</td></tr>').join('') + '</tbody></table>';
-      return '<div class="chart"><div class="plot"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + E(o.aria) + '">' + g + '</svg></div><div class="legend">' + legend + '</div><details class="tv"><summary>Tabel de valori</summary>' + tv + '</details></div>';
+        o.cols.map(c => '<tr><td>' + E(c.label) + '</td>' + c.vals.map(v => '<td class="num">' + F.num(v) + '</td>').join('') + '<td class="num">' + F.num(sum(c)) + '</td></tr>').join('') + '</tbody></table>';
+      return '<div class="chart"><div class="plot" data-chart="' + E(JSON.stringify(o)) + '"></div><div class="legend">' + legend + '</div><details class="tv"><summary>Tabel de valori</summary>' + tv + '</details></div>';
     },
-    // items: [{label, value, fmt}] already sorted
+    // Draws the column charts inside root, now and whenever their width changes.
+    fit(root) { resized.disconnect(); root.querySelectorAll('.plot').forEach(el => { fit(el); resized.observe(el); }); },
+    // items: [{label, value, fmt}] already sorted. Names and amounts get the width of the longest one, so all bars share one scale.
     hbars(items, name) {
-      const max = Math.max.apply(null, items.map(i => i.value).concat([1]));
-      return '<div class="chart">' + items.map(i => '<div class="hbar" tabindex="0"' + tip(i.label, [['s1', name, i.fmt]]) + '><span>' + E(i.label) + '</span><span class="track"><i style="width:' + (i.value / max * 100).toFixed(1) + '%"></i></span><span class="v">' + i.fmt + '</span></div>').join('') + '</div>';
+      const max = Math.max.apply(null, items.map(i => i.value).concat([1])), long = k => Math.max.apply(null, items.map(i => i[k].length));
+      return '<div class="chart" style="--l:' + long('label') + 'ch;--v:' + long('fmt') + 'ch">' + items.map(i => '<div class="hbar" tabindex="0"' + tip(i.label, [['s1', name, i.fmt]]) + '><span>' + E(i.label) + '</span><span class="track"><i style="width:' + (i.value / max * 100).toFixed(1) + '%"></i></span><span class="v">' + i.fmt + '</span></div>').join('') + '</div>';
     }
   };
 })(window.F = window.F || {});
 
 </script>
 <script>
-/* Screens, part 1: control panel, fleet list, vehicle page. Each view returns {title, sub, actions, html}. */
+/* Screens, part 1: control panel, fleet list, vehicle page. Each view returns {title, sub, actions, html}; a page of one vehicle or driver
+   also back: [route, words], h1 (html instead of the title), tag (html after the title), subHtml. */
 (function (F) {
   'use strict';
   const E = F.esc, S = () => F.store.S;
-  F.ui = { route: 'panou', sort: {}, f: { vq: '', vtype: '', vstatus: '', mvid: '', mstat: '', ovid: '', okind: '', ostatus: '', oq: '', dvid: '', dtype: '', dstat: '', range: '12m', rq: '', rdoc: '', rstatus: '', rtab: 'lista', rdid: '', rtype: '', rstat: '' } };
+  F.ui = { route: 'panou', sort: {}, more: {}, menu: false, f: { vq: '', vtype: '', vstatus: '', mvid: '', mstat: '', ovid: '', okind: '', ostatus: '', oq: '', dvid: '', dtype: '', dstat: '', range: '12m', rq: '', rdoc: '', rstatus: '', rtab: 'lista', rdid: '', rtype: '', rstat: '' } };
   F.views = {};
   F.sortOf = (view, def) => F.ui.sort[view] || (F.ui.sort[view] = def);
   F.vOf = id => S().vehicles.find(v => v.id === id);
-  F.vlink = v => v ? '<a class="nowrap" href="#vehicul-' + E(v.id) + '" style="text-decoration:none">' + F.plate(v.plate) + '</a>' : '—';
+  F.vlink = v => v ? '<a class="pl" href="#vehicul-' + E(v.id) + '" title="' + E(F.vname(v)) + '">' + F.plate(v.plate) + '</a>' : '—';
   F.dOf = id => (id ? S().drivers.find(d => d.id === id) : undefined);
   F.driverNamed = name => { const k = F.nameKey(name); return S().drivers.find(d => F.nameKey(d.name) === k); };
   F.dlink = d => d ? '<a class="who" href="#sofer-' + E(d.id) + '">' + E(d.name) + '</a>' : '—';
@@ -1398,11 +1458,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (i.status === 'over') {
       if (i.remKm != null && i.remKm < 0) a.push(F.num(-i.remKm) + ' km');
       if (i.remDays != null && i.remDays < 0) a.push(F.pl(-i.remDays, 'zi', 'zile'));
-      return 'Depășit cu ' + a.join(' / ');
+      return 'Depășit cu ' + a.join(' și ');
     }
     if (i.remKm != null) a.push(F.num(i.remKm) + ' km');
     if (i.remDays != null) a.push(F.pl(i.remDays, 'zi', 'zile'));
-    return a.length ? 'Mai sunt ' + a.join(' / ') : 'Fără referință';
+    return a.length ? 'Mai sunt ' + a.join(' sau ') : 'Fără referință';
   };
   F.docText = i => i.rem == null ? 'Nu expiră' : i.rem < 0 ? 'Expirat de ' + F.pl(-i.rem, 'zi', 'zile') : i.rem === 0 ? 'Expiră astăzi' : i.rem >= 366 ? 'Expiră în peste ' + (i.rem < 731 ? 'un an' : F.pl(Math.floor(i.rem / 365.25), 'an', 'ani')) : 'Expiră în ' + F.pl(i.rem, 'zi', 'zile');
   const opts = (list, all) => [['', all]].concat(list.map(x => Array.isArray(x) ? x : [x, x]));
@@ -1410,24 +1470,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   F.sel = sel;
   const search = (id, key, ph) => '<input id="' + id + '" class="grow" type="search" data-f="' + key + '" value="' + E(F.ui.f[key]) + '" placeholder="' + E(ph) + '" aria-label="' + E(ph) + '">';
   F.search = search;
+  const kindOf = v => [v.type, v.body, v.year].filter(Boolean).join(', ');
   const emptyFleet = () => '<div class="card empty"><h3>Flota este goală</h3><p>Adaugă primul vehicul și planul lui de mentenanță, sau importă o copie de rezervă din Setări.</p><p><button class="btn primary" data-act="v-new">' + F.icon('plus') + 'Adaugă vehicul</button></p></div>';
 
-  function alertRow(a) {
-    const v = a.v;
-    if (a.kind === 'plan') {
-      return '<div class="al"><span class="al-sev ' + a.sev + '"></span><div><div class="al-t">' + E(a.p.name) + '</div><div class="al-s">' + F.vlink(v) + '<span class="al-x">' + E(F.dueText(a.info)) + (a.info.nextDate ? ' · scadent ' + F.fmtDate(a.info.nextDate) : '') + '</span></div></div>' +
-        '<button class="btn sm" data-act="done" data-id="' + E(a.p.id) + '">' + F.icon('check') + 'Efectuat</button></div>';
-    }
-    return '<div class="al"><span class="al-sev ' + a.sev + '"></span><div><div class="al-t">' + E(a.d.type) + '</div><div class="al-s">' + (v ? F.vlink(v) : F.dlink(a.driver)) + '<span class="al-x">' + E(F.docText(a.info)) + ' · ' + F.fmtDate(a.d.expiry) + '</span></div></div>' +
-      '<button class="btn sm" data-act="doc-edit" data-id="' + E(a.d.id) + '">' + F.icon('edit') + 'Reînnoiește</button></div>';
-  }
+  // One line of the panel: whose it is, what, in what state, and what can be done about it.
+  const row = (who, what, state, end) => '<div class="al"><div class="al-w">' + who + '</div><div class="al-m"><div class="al-t">' + E(what) + '</div>' + state + '</div>' + end + '</div>';
+  const alertRow = a => a.kind === 'plan'
+    ? row(F.vlink(a.v), a.p.name, F.pchip(a.info), '<button type="button" class="btn sm" data-act="done" data-id="' + E(a.p.id) + '">Efectuat</button>')
+    : row(a.v ? F.vlink(a.v) : F.dlink(a.driver), a.d.type, F.dchip(a.info), '<button type="button" class="btn sm" data-act="doc-edit" data-id="' + E(a.d.id) + '">Reînnoiește</button>');
 
   F.views.panou = function () {
     const s = S(), today = F.today();
     const base = { title: 'Panou de control', sub: 'Situația la ' + F.fmtDate(today), actions: '<button class="btn primary" data-act="o-new">' + F.icon('plus') + 'Intervenție nouă</button>' };
     const alerts = F.alerts(s, today);
     const att = '<section class="card"><div class="card-h"><h2>Necesită atenție</h2><span class="aside">' + F.pl(alerts.length, 'scadență', 'scadențe') + '</span></div>' +
-      (alerts.length ? alerts.slice(0, 8).map(alertRow).join('') + (alerts.length > 8 ? '<p style="margin:10px 0 0">Toate: <a href="#mentenanta">mentenanță</a>, <a href="#documente">documentele vehiculelor</a>, <a href="#soferi">documentele șoferilor</a></p>' : '') : '<div class="empty">Nicio scadență depășită sau apropiată.</div>') + '</section>';
+      (alerts.length ? alerts.slice(0, 8).map(alertRow).join('') + (alerts.length > 8 ? '<p class="after muted">Toate: <a href="#mentenanta">mentenanță</a>, <a href="#documente">documentele vehiculelor</a>, <a href="#soferi">documentele șoferilor</a></p>' : '') : '<div class="empty">Nicio scadență depășită sau apropiată.</div>') + '</section>';
     if (!s.vehicles.length) return Object.assign(base, { html: emptyFleet() + (alerts.length ? att : '') });
     const nOver = alerts.filter(a => a.sev === 'over').length, nSoon = alerts.length - nOver;
     const cnt = { activ: 0, service: 0, indisponibil: 0 }; s.vehicles.forEach(v => { cnt[v.status] = (cnt[v.status] || 0) + 1; });
@@ -1437,18 +1494,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const from = F.since12(today); let tc = 0, tk = 0;
     s.vehicles.forEach(v => { const x = F.vstats(v, s.orders, from, today); tc += x.total; if (x.km) tk += x.km; });
     const delta = c0 > 0 ? ((c1 - c0) / c0 * 100) : null;
+    const away = [cnt.service ? cnt.service + ' în service' : '', cnt.indisponibil ? F.pl(cnt.indisponibil, 'indisponibil', 'indisponibile') : ''].filter(Boolean);
     const kpis = '<div class="kpis">' +
-      '<div class="kpi"><div class="kpi-l">Vehicule în flotă</div><div class="kpi-v">' + s.vehicles.length + '</div><div class="kpi-s">' + cnt.activ + ' active · ' + cnt.service + ' în service · ' + cnt.indisponibil + ' indisponibile</div></div>' +
+      '<div class="kpi"><div class="kpi-l">Vehicule în flotă</div><div class="kpi-v">' + s.vehicles.length + '</div><div class="kpi-s">' + (away.join(', ') || (s.vehicles.length === 1 ? 'activ' : 'toate active')) + '</div></div>' +
       '<div class="kpi' + (nOver ? ' alert' : '') + '"><div class="kpi-l">Scadențe depășite</div><div class="kpi-v">' + nOver + '</div><div class="kpi-s">mentenanță și documente</div></div>' +
-      '<div class="kpi"><div class="kpi-l">Scadente în ' + s.settings.warnDays + ' de zile</div><div class="kpi-v">' + nSoon + '</div><div class="kpi-s">de programat</div></div>' +
+      '<div class="kpi"><div class="kpi-l">Scadente în ' + F.pl(s.settings.warnDays, 'zi', 'zile') + '</div><div class="kpi-v">' + nSoon + '</div><div class="kpi-s">de programat</div></div>' +
       '<div class="kpi"><div class="kpi-l">Costuri luna aceasta</div><div class="kpi-v">' + F.num(c1) + '<small>lei</small></div><div class="kpi-s">' + (delta == null ? 'luna trecută: ' + F.money(c0) : (delta >= 0 ? '+' : '') + F.num(delta) + '% față de luna trecută') + '</div></div>' +
       '<div class="kpi"><div class="kpi-l">Cost pe km, ultimele 12 luni</div><div class="kpi-v">' + (tk > 0 ? F.dec(tc / tk, 2) : '—') + '<small>lei/km</small></div><div class="kpi-s">' + F.money(tc) + ' mentenanță</div></div></div>';
     const open = s.orders.filter(o => o.status !== 'finalizata').sort((a, b) => ((a.status === 'lucru' ? 0 : 1) - (b.status === 'lucru' ? 0 : 1)) || (a.date < b.date ? -1 : 1));
     const ord = '<section class="card"><div class="card-h"><h2>Intervenții în curs și programate</h2><span class="aside"><a href="#interventii">Toate intervențiile</a></span></div>' +
-      (open.length ? open.slice(0, 7).map(o => '<div class="al"><span class="al-sev ' + (o.status === 'lucru' ? 'soon' : '') + '"></span><div><div class="al-t">' + E(o.desc) + '</div><div class="al-s">' + F.vlink(F.vOf(o.vid)) + '<span class="al-x">' + F.fmtDate(o.date) + ' · ' + E(o.shop || 'Atelier nespecificat') + '</span></div></div>' + F.ochip(o.status) + '</div>').join('') : '<div class="empty">Nu există intervenții în curs sau programate.</div>') + '</section>';
+      (open.length ? open.slice(0, 7).map(o => row(F.vlink(F.vOf(o.vid)), o.desc, '<span class="muted">' + F.fmtDate(o.date) + ', ' + E(o.shop || 'atelier nespecificat') + '</span>', F.ochip(o.status))).join('') : '<div class="empty">Nu există intervenții în curs sau programate.</div>') + '</section>';
     const months = F.monthKeys(today, 12);
     const cols = months.map(m => ({ label: F.monthLabel(m), vals: ['preventiva', 'corectiva'].map(k => fin.filter(o => mk(o.date) === m && o.kind === k).reduce((a, o) => a + F.orderCost(o), 0)) }));
-    const chart = '<section class="card"><div class="card-h"><h2>Costuri de mentenanță pe luni</h2><span class="aside">ultimele 12 luni, lei</span></div>' +
+    const chart = '<section class="card"><div class="card-h"><h2>Costuri pe luni</h2><span class="aside">ultimele 12 luni, lei</span></div>' +
       F.charts.columns({ cols: cols, series: [{ name: 'Preventive', color: 'var(--s1)' }, { name: 'Corective', color: 'var(--s2)' }], aria: 'Costuri lunare de mentenanță, preventive și corective' }) + '</section>';
     const byCat = {}; fin.filter(o => o.date >= from).forEach(o => { byCat[o.cat || 'Altele'] = (byCat[o.cat || 'Altele'] || 0) + F.orderCost(o); });
     const catItems = Object.keys(byCat).map(k => ({ label: k, value: byCat[k], fmt: F.money(byCat[k]) })).sort((a, b) => b.value - a.value).slice(0, 7);
@@ -1462,17 +1520,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const hc = {}; rows.forEach(v => { hc[v.id] = F.health(v, s, today); });
     const cols = [
       { k: 'plate', l: 'Număr', title: true, s: v => F.plateKey(v.plate), r: v => F.vlink(v) },
-      { k: 'veh', l: 'Vehicul', s: v => F.vname(v).toLowerCase(), r: v => E(F.vname(v)) + '<span class="sub">' + E([v.type, v.body, v.year].filter(Boolean).join(' · ')) + '</span>' },
-      { k: 'km', l: 'Kilometraj', num: true, s: v => v.km || 0, r: v => F.motorized(v) ? F.num(v.km) + ' km' : '<span class="dim">—</span>' },
-      { k: 'status', l: 'Stare', s: v => v.status, r: v => F.vchip(v) },
-      { k: 'due', l: 'Scadențe', s: v => hc[v.id].over * 1000 + hc[v.id].soon, r: v => { const h = hc[v.id]; return h.over ? F.chip('over', 'alert', F.pl(h.over, 'depășită', 'depășite')) + (h.soon ? ' ' + F.chip('soon', 'clock', h.soon + ' curând') : '') : h.soon ? F.chip('soon', 'clock', F.pl(h.soon, 'scadență curând', 'scadențe curând')) : F.chip('ok', 'check', 'La zi'); } },
-      { k: 'driver', l: 'Șofer', s: v => F.nameKey(v.driver), r: v => F.dnames(v) },
-      { k: 'act', l: '', act: true, r: v => '<button class="icon-btn" data-act="v-edit" data-id="' + E(v.id) + '" aria-label="Editează ' + E(v.plate) + '">' + F.icon('edit') + '</button>' }
+      { k: 'veh', l: 'Vehicul', s: v => F.vname(v).toLowerCase(), r: v => E(F.vname(v)) + '<span class="sub">' + E(kindOf(v)) + '</span>' },
+      { k: 'km', l: 'Kilometraj', num: true, s: v => v.km || 0, r: v => F.motorized(v) ? F.num(v.km) + ' km' : '<span class="dim">—</span>', off: v => !F.motorized(v) },
+      { k: 'status', l: 'Stare', s: v => v.status, r: v => F.vchip(v), off: v => v.status === 'activ' },
+      { k: 'due', l: 'Scadențe', s: v => hc[v.id].over * 1000 + hc[v.id].soon, r: v => { const h = hc[v.id]; return h.over ? F.chip('over', 'alert', F.pl(h.over, 'depășită', 'depășite')) + (h.soon ? ' ' + F.chip('soon', 'clock', h.soon + ' curând') : '') : h.soon ? F.chip('soon', 'clock', h.soon + ' curând') : F.chip('ok', 'check', 'La zi'); } },
+      { k: 'driver', l: 'Șofer', s: v => F.nameKey(v.driver), r: v => F.dnames(v), off: v => !v.driver },
+      { k: 'act', l: '', act: true, r: v => '<button class="icon-btn" data-act="v-edit" data-id="' + E(v.id) + '" aria-label="Editează ' + E(v.plate) + '" title="Editează">' + F.icon('edit') + '</button>' }
     ];
-    const tool = '<div class="toolbar">' + search('fl-vq', 'vq', 'Caută după număr, marcă, șofer…') + sel('fl-vtype', 'vtype', F.TYPES, 'Toate tipurile', 'Tip vehicul') +
+    const tool = '<div class="toolbar filters">' + search('fl-vq', 'vq', 'Caută după număr, marcă, șofer…') + sel('fl-vtype', 'vtype', F.TYPES, 'Toate tipurile', 'Tip vehicul') +
       sel('fl-vstatus', 'vstatus', Object.keys(F.V_STATUS).map(k => [k, F.V_STATUS[k].label]), 'Toate stările', 'Stare') + '</div>';
-    const body = rows.length ? F.table({ cols: cols, rows: rows, sort: F.sortOf('flota', { k: 'plate', dir: 'asc' }), view: 'flota' }) : '<div class="empty"><h3>Niciun vehicul găsit</h3>Schimbă filtrele sau adaugă un vehicul nou.</div>';
-    return { title: 'Flotă', sub: F.pl(s.vehicles.length, 'vehicul', 'vehicule') + (rows.length !== s.vehicles.length ? ' · ' + rows.length + ' afișate' : ''),
+    const body = rows.length ? F.table({ cols: cols, rows: rows, sort: F.sortOf('flota', { k: 'plate', dir: 'asc' }), view: 'flota', cls: 't-veh' }) : '<div class="empty"><h3>Niciun vehicul găsit</h3>Schimbă filtrele sau adaugă un vehicul nou.</div>';
+    return { title: 'Flotă', sub: F.pl(s.vehicles.length, 'vehicul', 'vehicule') + (rows.length !== s.vehicles.length ? ', ' + rows.length + ' afișate' : ''),
       actions: '<button class="btn primary" data-act="v-new">' + F.icon('plus') + 'Adaugă vehicul</button>', html: '<section class="card">' + tool + body + '</section>' };
   };
 
@@ -1480,25 +1538,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const s = S(), v = F.vOf(id), today = F.today();
     if (!v) return Object.assign(F.views.flota(), { sub: 'Vehiculul nu mai există.' });
     const from = F.since12(today), x = F.vstats(v, s.orders, from, today), kpd = F.kmPerDay(v), m = F.motorized(v);
-    const head = '<section class="card"><div class="vhead">' + F.plate(v.plate) + '<div><div style="font-size:20px;font-weight:600">' + E(F.vname(v)) + '</div><div class="muted">' + E([v.type, v.body, v.year].filter(Boolean).join(' · ')) + '</div></div>' + F.vchip(v) +
-      '<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="v-edit" data-id="' + E(v.id) + '">' + F.icon('edit') + 'Editează</button><button class="btn danger" data-act="v-del" data-id="' + E(v.id) + '">' + F.icon('trash') + 'Șterge</button></div></div>' +
-      '<dl class="kv" style="margin:16px 0 0">' +
-      (m ? '<div><dt>Kilometraj</dt><dd>' + F.km(v.km) + ' <button class="btn sm" data-act="km" data-id="' + E(v.id) + '">' + F.icon('gauge') + 'Actualizează</button></dd></div>' : '') +
-      (m ? '<div><dt>Rulaj mediu</dt><dd>' + (kpd ? F.num(kpd) + ' km/zi' : '—') + '</dd></div>' : '') +
-      '<div><dt>Șofer</dt><dd>' + F.dnames(v) + '</dd></div><div><dt>Serie șasiu</dt><dd>' + E(v.vin || '—') + '</dd></div>' +
-      '<div><dt>Cost, 12 luni</dt><dd>' + F.money(x.total) + '</dd></div>' + (m ? '<div><dt>Cost pe km</dt><dd>' + (x.perKm != null ? F.dec(x.perKm, 2) + ' lei/km' : '—') + '</dd></div>' : '') +
-      '<div><dt>Intervenții, 12 luni</dt><dd>' + x.count + '</dd></div><div><dt>Zile imobilizat</dt><dd>' + x.downtime + '</dd></div></dl>' +
-      (v.notes ? '<p class="muted" style="margin:12px 0 0">' + E(v.notes) + '</p>' : '') + '</section>';
-    const plans = s.plans.filter(p => p.vid === v.id);
-    const planCard = '<section class="card"><div class="card-h"><h2>Plan de mentenanță</h2><span class="aside"><button class="btn sm" data-act="tpl" data-id="' + E(v.id) + '">Aplică plan standard</button> <button class="btn sm" data-act="p-new" data-vid="' + E(v.id) + '">' + F.icon('plus') + 'Task nou</button></span></div>' +
-      (plans.length ? F.planTable(plans, { view: 'vplan' }) : '<div class="empty">Nu există task-uri de mentenanță. Aplică planul standard pentru ' + E(v.type.toLowerCase()) + ' sau adaugă manual.</div>') + '</section>';
+    const kv = (l, x) => '<div><dt>' + l + '</dt><dd>' + x + '</dd></div>';
+    const facts = '<section class="card"><dl class="kv">' +
+      (m ? kv('Kilometraj', F.km(v.km) + ' <button type="button" class="linkbtn" data-act="km" data-id="' + E(v.id) + '">Actualizează</button>') + kv('Rulaj mediu', kpd ? F.num(kpd) + ' km/zi' : '—') : '') +
+      kv('Șofer', F.dnames(v)) + kv('Serie șasiu', E(v.vin || '—')) + kv('Cost, 12 luni', F.money(x.total)) + (m ? kv('Cost pe km', x.perKm != null ? F.dec(x.perKm, 2) + ' lei/km' : '—') : '') +
+      kv('Intervenții, 12 luni', x.count) + kv('Zile imobilizat, 12 luni', x.downtime) + '</dl>' + (v.notes ? '<p class="after muted">' + E(v.notes) + '</p>' : '') + '</section>';
+    const plans = s.plans.filter(p => p.vid === v.id), lacks = F.templateFor(v).some(t => !plans.some(p => p.name === t.n));
+    const planCard = '<section class="card"><div class="card-h"><h2>Plan de mentenanță</h2><span class="aside">' + (lacks ? '<button class="btn sm" data-act="tpl" data-id="' + E(v.id) + '">Aplică plan standard</button>' : '') + '<button class="btn sm" data-act="p-new" data-vid="' + E(v.id) + '">' + F.icon('plus') + 'Task nou</button></span></div>' +
+      (plans.length ? F.planTable(plans, { view: 'vplan' }) : '<div class="empty">Nu există taskuri de mentenanță. Aplică planul standard pentru ' + E(v.type.toLowerCase()) + ' sau adaugă manual.</div>') + '</section>';
     const docs = s.docs.filter(d => d.vid === v.id);
     const docCard = '<section class="card"><div class="card-h"><h2>Documente</h2><span class="aside"><button class="btn sm" data-act="d-new" data-vid="' + E(v.id) + '">' + F.icon('plus') + 'Document</button></span></div>' +
-      (docs.length ? F.docTable(docs, { view: 'vdocs' }) : '<div class="empty">Nu există documente înregistrate.</div>') + '</section>';
+      (docs.length ? F.docTable(docs, { view: 'vdocs', noOwner: true }) : '<div class="empty">Nu există documente înregistrate.</div>') + '</section>';
     const ords = s.orders.filter(o => o.vid === v.id);
     const ordCard = '<section class="card"><div class="card-h"><h2>Ultimele intervenții</h2><span class="aside"><button class="btn sm" data-act="o-new" data-vid="' + E(v.id) + '">' + F.icon('plus') + 'Intervenție</button></span></div>' +
-      (ords.length ? F.orderTable(ords.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8), { view: 'vord', noVehicle: true }) + (ords.length > 8 ? '<p style="margin:12px 0 0"><button class="btn sm" data-act="v-orders" data-id="' + E(v.id) + '">Vezi toate cele ' + ords.length + ' intervenții</button></p>' : '') : '<div class="empty">Nu există intervenții.</div>') + '</section>';
-    return { title: v.plate, sub: '', back: true, actions: '<a class="btn" href="#flota">' + F.icon('back') + 'Flotă</a>', html: head + planCard + docCard + ordCard };
+      (ords.length ? F.orderTable(ords.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8), { view: 'vord', noVehicle: true }) + (ords.length > 8 ? '<div class="more"><button class="btn" data-act="v-orders" data-id="' + E(v.id) + '">Vezi toate cele ' + F.pl(ords.length, 'intervenție', 'intervenții') + '</button></div>' : '') : '<div class="empty">Nu există intervenții.</div>') + '</section>';
+    return { title: v.plate, h1: F.plate(v.plate) + '<span>' + E(F.vname(v)) + '</span>', tag: F.vchip(v), sub: kindOf(v), back: ['flota', 'Flotă'],
+      actions: '<button class="btn" data-act="v-edit" data-id="' + E(v.id) + '">Editează</button>', html: facts + planCard + docCard + ordCard };
   };
 })(window.F = window.F || {});
 
@@ -1507,25 +1562,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 /* Screens, part 2: shared tables (plan, documents, work orders), maintenance, work orders, documents, reports, settings. */
 (function (F) {
   'use strict';
-  const E = F.esc, S = () => F.store.S, ib = (act, id, icon, label, extra) => '<button class="icon-btn" data-act="' + act + '" data-id="' + E(id) + '"' + (extra || '') + ' aria-label="' + E(label) + '">' + F.icon(icon) + '</button>';
-  const vcell = v => F.vlink(v) + '<span class="sub">' + E(F.vname(v)) + '</span>';
-  const sortOf = F.sortOf;
+  const E = F.esc, S = () => F.store.S, sortOf = F.sortOf;
+  const ib = (act, id, icon, label) => '<button type="button" class="icon-btn" data-act="' + act + '" data-id="' + E(id) + '" aria-label="' + E(label) + '" title="' + E(label) + '">' + F.icon(icon) + '</button>';
+  // The main button of a row is written out only where something has to be done; elsewhere a quiet icon does the same.
+  const main = (urgent, act, id, word, icon, label) => (urgent ? '<button type="button" class="btn sm" data-act="' + act + '" data-id="' + E(id) + '">' + word + '</button>' : ib(act, id, icon, label));
+  const urgent = i => i.status === 'over' || i.status === 'soon';
 
-  const remCell = (p, i) => String(F.remText(i)).split(' · ').map((t, k) => '<span class="nowrap' + (k ? ' sub' : '') + '">' + E(t) + '</span>').join('') + F.usage(p, i);
   F.planTable = (items, o) => {
     const s = S(), today = F.today();
     const rows = items.map(p => { const v = F.vOf(p.vid); return v ? { p: p, v: v, i: F.planInfo(p, v, s.settings, today) } : null; }).filter(Boolean);
     const cols = [];
-    if (o.withVehicle) cols.push({ k: 'v', l: 'Vehicul', s: r => F.plateKey(r.v.plate), r: r => vcell(r.v) });
+    if (o.withVehicle) cols.push({ k: 'v', l: 'Vehicul', s: r => F.plateKey(r.v.plate), r: r => F.vlink(r.v) });
+    const every = r => [r.p.intKm && F.motorized(r.v) ? F.num(r.p.intKm) + ' km' : '', r.p.intMonths ? F.pl(r.p.intMonths, 'lună', 'luni') : ''].filter(Boolean).join(' sau ');
     cols.push(
-      { k: 'task', l: 'Task', title: true, s: r => r.p.name.toLowerCase(), r: r => E(r.p.name) + '<span class="sub">' + E([r.p.cat, [r.p.intKm && F.motorized(r.v) ? F.num(r.p.intKm) + ' km' : '', r.p.intMonths ? r.p.intMonths + ' luni' : ''].filter(Boolean).join(' / ')].filter(Boolean).join(' · ')) + '</span>' },
+      { k: 'task', l: 'Task', title: true, s: r => r.p.name.toLowerCase(), r: r => E(r.p.name) + (every(r) ? '<span class="sub">la ' + every(r) + '</span>' : '') },
       { k: 'last', l: 'Ultima dată', s: r => r.p.lastDate || '', r: r => F.fmtDate(r.p.lastDate) + (r.p.lastKm != null && F.motorized(r.v) ? '<span class="sub">' + F.km(r.p.lastKm) + '</span>' : '') },
       { k: 'next', l: 'Scadent', s: r => r.i.nextDate || '9999', r: r => F.fmtDate(r.i.nextDate) + (r.i.dueKm != null ? '<span class="sub">la ' + F.km(r.i.dueKm) + '</span>' : '') },
-      { k: 'rem', l: 'Rămas', num: true, s: r => r.i.sortDays, r: r => remCell(r.p, r.i) },
-      { k: 'status', l: 'Stare', s: r => F.RANK[r.i.status] * 1e6 + r.i.sortDays, r: r => F.pchip(r.i.status) },
-      { k: 'act', l: '', act: true, r: r => '<button class="btn sm" data-act="done" data-id="' + E(r.p.id) + '">' + F.icon('check') + 'Efectuat</button> ' + ib('p-edit', r.p.id, 'edit', 'Editează taskul') + ib('p-del', r.p.id, 'trash', 'Șterge taskul') }
+      { k: 'status', l: 'Stare', s: r => F.RANK[r.i.status] * 1e6 + r.i.sortDays, r: r => F.pchip(r.i) },
+      { k: 'act', l: '', act: true, r: r => main(urgent(r.i), 'done', r.p.id, 'Efectuat', 'check', 'Marchează efectuat') + ib('p-edit', r.p.id, 'edit', 'Editează taskul') }
     );
-    return F.table({ cols: cols, rows: rows, sort: sortOf(o.view, { k: 'status', dir: 'asc' }), view: o.view });
+    return F.table({ cols: cols, rows: rows, sort: sortOf(o.view, { k: 'status', dir: 'asc' }), view: o.view, cls: 't-plan' + (o.withVehicle ? '' : ' own'), long: o.withVehicle });
   };
 
   // Documents of vehicles, or of drivers with o.drivers. o.noOwner leaves out the first column.
@@ -1533,32 +1589,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const s = S(), today = F.today(), of = d => (o.drivers ? F.dOf(d.did) : F.vOf(d.vid));
     const rows = items.map(d => { const w = of(d); return w ? { d: d, w: w, i: F.docInfo(d, s.settings, today) } : null; }).filter(Boolean);
     const cols = [];
-    if (!o.noOwner) cols.push(o.drivers ? { k: 'v', l: 'Șofer', s: r => F.nameKey(r.w.name), r: r => F.dlink(r.w) } : { k: 'v', l: 'Vehicul', s: r => F.plateKey(r.w.plate), r: r => vcell(r.w) });
+    if (!o.noOwner) cols.push(o.drivers ? { k: 'v', l: 'Șofer', s: r => F.nameKey(r.w.name), r: r => F.dlink(r.w) } : { k: 'v', l: 'Vehicul', s: r => F.plateKey(r.w.plate), r: r => F.vlink(r.w) });
     cols.push(
-      { k: 'type', l: 'Document', title: true, s: r => r.d.type, r: r => E(r.d.type) + (r.d.notes ? '<span class="sub">' + E(r.d.notes) + '</span>' : '') },
-      { k: 'nr', l: 'Număr', r: r => '<span class="nowrap">' + E(r.d.number || '—') + '</span>' },
-      { k: 'exp', l: 'Expiră la', s: r => r.d.expiry || '9999', r: r => F.fmtDate(r.d.expiry) },
-      { k: 'rem', l: 'Rămas', s: r => (r.i.rem == null ? 1e9 : r.i.rem), r: r => E(F.docText(r.i)) },
-      { k: 'status', l: 'Stare', s: r => F.RANK[r.i.status] * 1e5 + (r.i.rem || 0), r: r => F.dchip(r.i.status) },
-      { k: 'act', l: '', act: true, r: r => F.photos.btn(r.d) + '<button class="btn sm" data-act="doc-edit" data-id="' + E(r.d.id) + '">' + F.icon('edit') + 'Reînnoiește</button> ' + ib('d-del', r.d.id, 'trash', 'Șterge documentul') }
+      { k: 'type', l: 'Document', title: true, s: r => r.d.type, r: r => E(r.d.type) + (r.d.number ? '<span class="tel">' + E(r.d.number) + '</span>' : '') + (r.d.notes ? '<span class="sub">' + E(r.d.notes) + '</span>' : '') },
+      { k: 'nr', l: 'Număr', r: r => (r.d.number ? '<span class="nowrap">' + E(r.d.number) + '</span>' : '<span class="dim">—</span>') },
+      { k: 'exp', l: 'Expiră la', s: r => r.d.expiry || '9999', r: r => (r.d.expiry ? F.fmtDate(r.d.expiry) : '<span class="dim">—</span>'), off: r => !r.d.expiry },
+      { k: 'status', l: 'Stare', s: r => F.RANK[r.i.status] * 1e5 + (r.i.rem || 0), r: r => F.dchip(r.i) },
+      { k: 'act', l: '', act: true, r: r => F.photos.btn(r.d) + main(urgent(r.i), 'doc-edit', r.d.id, 'Reînnoiește', 'edit', 'Editează sau reînnoiește') }
     );
-    return F.table({ cols: cols, rows: rows, sort: sortOf(o.view, { k: 'exp', dir: 'asc' }), view: o.view });
+    return F.table({ cols: cols, rows: rows, sort: sortOf(o.view, { k: 'exp', dir: 'asc' }), view: o.view, cls: 't-docs' + (o.noOwner ? ' own' : ''), long: !o.noOwner });
   };
 
   F.orderTable = (items, o) => {
     const rows = items.map(x => ({ o: x, v: F.vOf(x.vid) })).filter(r => r.v);
     const cols = [{ k: 'date', l: 'Data', s: r => r.o.date, r: r => F.fmtDate(r.o.date) }];
-    if (!o.noVehicle) cols.push({ k: 'v', l: 'Vehicul', s: r => F.plateKey(r.v.plate), r: r => vcell(r.v) });
+    if (!o.noVehicle) cols.push({ k: 'v', l: 'Vehicul', s: r => F.plateKey(r.v.plate), r: r => F.vlink(r.v) });
     cols.push(
-      { k: 'desc', l: 'Lucrare', title: true, s: r => r.o.desc.toLowerCase(), r: r => E(r.o.desc) + '<span class="sub">' + E([F.KINDS[r.o.kind], r.o.cat, r.o.shop].filter(Boolean).join(' · ')) + '</span>' },
-      { k: 'km', l: 'Km', num: true, s: r => r.o.km || 0, r: r => (r.o.km ? F.num(r.o.km) : '—') },
-      { k: 'cost', l: 'Cost', num: true, s: r => F.orderCost(r.o), r: r => F.money(F.orderCost(r.o)) + '<span class="sub">piese ' + F.num(r.o.parts) + ' · manoperă ' + F.num(r.o.labor) + '</span>' },
-      { k: 'status', l: 'Stare', s: r => r.o.status, r: r => F.ochip(r.o.status) },
-      { k: 'act', l: '', act: true, r: r => ib('o-edit', r.o.id, 'edit', 'Editează intervenția') + ib('o-del', r.o.id, 'trash', 'Șterge intervenția') }
+      { k: 'desc', l: 'Lucrare', title: true, s: r => r.o.desc.toLowerCase(), r: r => E(r.o.desc) + '<span class="sub">' + E([F.KINDS[r.o.kind], r.o.cat, r.o.shop].filter(Boolean).join(', ')) + '</span>' },
+      { k: 'km', l: 'Km', num: true, s: r => r.o.km || 0, r: r => (r.o.km ? F.num(r.o.km) : '<span class="dim">—</span>'), off: r => !r.o.km || r.o.status !== 'finalizata' },
+      { k: 'cost', l: 'Cost', num: true, s: r => F.orderCost(r.o), r: r => '<span title="Piese ' + F.money(r.o.parts || 0) + ', manoperă ' + F.money(r.o.labor || 0) + '">' + F.money(F.orderCost(r.o)) + '</span>' },
+      { k: 'status', l: 'Stare', s: r => r.o.status, r: r => F.ochip(r.o.status), off: r => r.o.status === 'finalizata' },
+      { k: 'act', l: '', act: true, r: r => ib('o-edit', r.o.id, 'edit', 'Editează intervenția') }
     );
     const done = rows.filter(r => r.o.status === 'finalizata');
     const foot = o.total ? '<tr><td colspan="' + (cols.length - 3) + '">Total finalizate (' + done.length + ')</td><td class="num">' + F.money(done.reduce((a, r) => a + F.orderCost(r.o), 0)) + '</td><td></td><td></td></tr>' : '';
-    return F.table({ cols: cols, rows: rows, sort: sortOf(o.view, { k: 'date', dir: 'desc' }), view: o.view, foot: foot });
+    return F.table({ cols: cols, rows: rows, sort: sortOf(o.view, { k: 'date', dir: 'desc' }), view: o.view, foot: foot, cls: 't-ord' + (o.noVehicle ? ' own' : ''), long: !o.noVehicle });
   };
 
   const vOpts = () => S().vehicles.slice().sort((a, b) => F.plateKey(a.plate) < F.plateKey(b.plate) ? -1 : 1).map(v => [v.id, v.plate + ' · ' + F.vname(v)]);
@@ -1568,7 +1623,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const all = s.plans.filter(p => F.vOf(p.vid)), cnt = { over: 0, soon: 0 };
     all.forEach(p => { const st = F.planInfo(p, F.vOf(p.vid), s.settings, today).status; if (cnt[st] != null) cnt[st]++; });
     const items = all.filter(p => (!f.mvid || p.vid === f.mvid) && (!f.mstat || F.planInfo(p, F.vOf(p.vid), s.settings, today).status === f.mstat));
-    const tool = '<div class="toolbar">' + F.sel('fl-mvid', 'mvid', vOpts(), 'Toate vehiculele', 'Vehicul') + F.sel('fl-mstat', 'mstat', [['over', 'Depășite'], ['soon', 'Scadente curând'], ['ok', 'La zi'], ['nodata', 'Fără referință']], 'Toate stările', 'Stare') + '</div>';
+    const tool = '<div class="toolbar filters">' + F.sel('fl-mvid', 'mvid', vOpts(), 'Toate vehiculele', 'Vehicul') + F.sel('fl-mstat', 'mstat', [['over', 'Depășite'], ['soon', 'Scadente curând'], ['ok', 'La zi'], ['nodata', 'Fără referință']], 'Toate stările', 'Stare') + '</div>';
     return { title: 'Mentenanță', sub: F.pl(cnt.over, 'task depășit', 'taskuri depășite') + ' · ' + F.pl(cnt.soon, 'task scadent curând', 'taskuri scadente curând'),
       actions: '<button class="btn primary" data-act="p-new">' + F.icon('plus') + 'Task nou</button>',
       html: '<section class="card">' + tool + (items.length ? F.planTable(items, { view: 'mplan', withVehicle: true }) : '<div class="empty"><h3>Niciun task de mentenanță</h3>Aplică planul standard din fișa unui vehicul sau adaugă un task.</div>') + '</section>' };
@@ -1577,10 +1632,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   F.views.interventii = function () {
     const s = S(), f = F.ui.f, q = f.oq.toLowerCase();
     const items = s.orders.filter(o => (!f.ovid || o.vid === f.ovid) && (!f.okind || o.kind === f.okind) && (!f.ostatus || o.status === f.ostatus) && (!q || (o.desc + ' ' + (o.shop || '') + ' ' + (o.cat || '')).toLowerCase().includes(q)));
-    const tool = '<div class="toolbar">' + F.search('fl-oq', 'oq', 'Caută lucrare, atelier…') + F.sel('fl-ovid', 'ovid', vOpts(), 'Toate vehiculele', 'Vehicul') +
+    const tool = '<div class="toolbar filters">' + F.search('fl-oq', 'oq', 'Caută lucrare, atelier…') + F.sel('fl-ovid', 'ovid', vOpts(), 'Toate vehiculele', 'Vehicul') +
       F.sel('fl-okind', 'okind', Object.keys(F.KINDS).map(k => [k, F.KINDS[k]]), 'Toate tipurile', 'Tip intervenție') + F.sel('fl-ostatus', 'ostatus', Object.keys(F.O_STATUS).map(k => [k, F.O_STATUS[k].label]), 'Toate stările', 'Stare') + '</div>';
     return { title: 'Intervenții', sub: F.pl(s.orders.length, 'intervenție', 'intervenții') + ' în istoric',
-      actions: '<button class="btn" data-act="export-orders">' + F.icon('down') + 'Export CSV</button><button class="btn primary" data-act="o-new">' + F.icon('plus') + 'Intervenție nouă</button>',
+      actions: '<button class="btn slim" data-act="export-orders" aria-label="Export CSV" title="Export CSV">' + F.icon('down') + '<span>Export CSV</span></button><button class="btn primary" data-act="o-new">' + F.icon('plus') + 'Intervenție nouă</button>',
       html: '<section class="card">' + tool + (items.length ? F.orderTable(items, { view: 'ord', total: true }) : '<div class="empty"><h3>Nicio intervenție</h3>Înregistrează prima intervenție de service.</div>') + '</section>' };
   };
 
@@ -1589,11 +1644,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const all = s.docs.filter(d => F.vOf(d.vid)), cnt = { over: 0, soon: 0 };
     all.forEach(d => { const st = F.docInfo(d, s.settings, today).status; if (cnt[st] != null) cnt[st]++; });
     const items = all.filter(d => (!f.dvid || d.vid === f.dvid) && (!f.dtype || d.type === f.dtype) && (!f.dstat || F.docInfo(d, s.settings, today).status === f.dstat));
-    const tool = '<div class="toolbar">' + F.sel('fl-dvid', 'dvid', vOpts(), 'Toate vehiculele', 'Vehicul') + F.sel('fl-dtype', 'dtype', F.DOC_TYPES, 'Toate documentele', 'Tip document') +
+    const tool = '<div class="toolbar filters">' + F.sel('fl-dvid', 'dvid', vOpts(), 'Toate vehiculele', 'Vehicul') + F.sel('fl-dtype', 'dtype', F.DOC_TYPES, 'Toate documentele', 'Tip document') +
       F.sel('fl-dstat', 'dstat', [['over', 'Expirate'], ['soon', 'Expiră curând'], ['ok', 'Valide']], 'Toate stările', 'Stare') + '</div>';
     return { title: 'Documente', sub: F.pl(cnt.over, 'document expirat', 'documente expirate') + ' · ' + F.pl(cnt.soon, 'document expiră curând', 'documente expiră curând'),
       actions: '<button class="btn primary" data-act="d-new">' + F.icon('plus') + 'Document nou</button>',
-      html: '<section class="card">' + tool + (items.length ? F.docTable(items, { view: 'docs' }) : '<div class="empty"><h3>Niciun document</h3>Adaugă ITP, RCA, tahograf și celelalte documente cu scadență.</div>') + '</section><p class="muted" style="margin:0">Permisele, atestatele și celelalte documente ale șoferilor sunt la <a href="#soferi">Șoferi</a>.</p>' };
+      html: '<section class="card">' + tool + (items.length ? F.docTable(items, { view: 'docs' }) : '<div class="empty"><h3>Niciun document</h3>Adaugă ITP, RCA, tahograf și celelalte documente cu scadență.</div>') + '</section><p class="muted note">Permisele, atestatele și celelalte documente ale șoferilor sunt la <a href="#soferi">Șoferi</a>.</p>' };
   };
 
   F.range = (key, today) => {
@@ -1615,7 +1670,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const km = rows.reduce((a, x) => a + (x.km || 0), 0), dt = rows.reduce((a, x) => a + x.downtime, 0);
     const kpis = '<div class="kpis"><div class="kpi"><div class="kpi-l">Cost total mentenanță</div><div class="kpi-v">' + F.num(tot) + '<small>lei</small></div><div class="kpi-s">' + F.pl(fin.length, 'intervenție finalizată', 'intervenții finalizate') + '</div></div>' +
       '<div class="kpi"><div class="kpi-l">Pondere preventivă</div><div class="kpi-v">' + (tot ? F.num(prev / tot * 100) : '—') + '<small>%</small></div><div class="kpi-s">din costuri, restul sunt reparații</div></div>' +
-      '<div class="kpi"><div class="kpi-l">Cost mediu / intervenție</div><div class="kpi-v">' + (fin.length ? F.num(tot / fin.length) : '—') + '<small>lei</small></div><div class="kpi-s">piese + manoperă</div></div>' +
+      '<div class="kpi"><div class="kpi-l">Cost mediu pe intervenție</div><div class="kpi-v">' + (fin.length ? F.num(tot / fin.length) : '—') + '<small>lei</small></div><div class="kpi-s">piese și manoperă</div></div>' +
       '<div class="kpi"><div class="kpi-l">Cost pe km</div><div class="kpi-v">' + (km > 0 ? F.dec(tot / km, 2) : '—') + '<small>lei/km</small></div><div class="kpi-s">' + (km > 0 ? F.km(km) + ' parcurși' : 'fără istoric de kilometraj') + '</div></div>' +
       '<div class="kpi"><div class="kpi-l">Zile de imobilizare</div><div class="kpi-v">' + dt + '</div><div class="kpi-s">în intervențiile finalizate</div></div></div>';
     let months = F.monthKeys(r.to, 60).filter(m => m >= r.from.slice(0, 7)).slice(-24);
@@ -1626,16 +1681,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const top = rows.filter(x => x.total > 0).sort((a, b) => b.total - a.total).slice(0, 8).map(x => ({ label: x.v.plate, value: x.total, fmt: F.money(x.total) }));
     const topCard = '<section class="card"><div class="card-h"><h2>Vehicule după cost</h2><span class="aside">primele ' + top.length + '</span></div>' + (top.length ? F.charts.hbars(top, 'Cost') : '<div class="empty">Nu există costuri în perioadă.</div>') + '</section>';
     const cols2 = [
-      { k: 'v', l: 'Vehicul', title: true, s: x => F.plateKey(x.v.plate), r: x => vcell(x.v) },
-      { k: 'n', l: 'Intervenții', num: true, s: x => x.count, r: x => x.count },
+      { k: 'v', l: 'Vehicul', title: true, s: x => F.plateKey(x.v.plate), r: x => F.vlink(x.v) + '<span class="vn">' + E(F.vname(x.v)) + '</span>' },
+      { k: 'total', l: 'Total (lei)', num: true, s: x => x.total, r: x => '<b>' + F.num(x.total) + '</b>' },
       { k: 'parts', l: 'Piese', num: true, s: x => x.parts, r: x => F.num(x.parts) },
       { k: 'labor', l: 'Manoperă', num: true, s: x => x.labor, r: x => F.num(x.labor) },
-      { k: 'total', l: 'Total (lei)', num: true, s: x => x.total, r: x => '<b>' + F.num(x.total) + '</b>' },
+      { k: 'n', l: 'Intervenții', num: true, s: x => x.count, r: x => x.count },
       { k: 'km', l: 'Km parcurși', num: true, s: x => x.km || 0, r: x => (x.km != null ? F.num(x.km) : '—') },
       { k: 'pk', l: 'Lei/km', num: true, s: x => x.perKm || 0, r: x => (x.perKm != null ? F.dec(x.perKm, 2) : '—') },
       { k: 'dt', l: 'Zile imob.', num: true, s: x => x.downtime, r: x => x.downtime }
     ];
-    const foot = '<tr><td>Total flotă</td><td class="num">' + fin.length + '</td><td class="num">' + F.num(rows.reduce((a, x) => a + x.parts, 0)) + '</td><td class="num">' + F.num(rows.reduce((a, x) => a + x.labor, 0)) + '</td><td class="num">' + F.num(tot) + '</td><td class="num">' + F.num(km) + '</td><td class="num">' + (km > 0 ? F.dec(tot / km, 2) : '—') + '</td><td class="num">' + dt + '</td></tr>';
+    const foot = '<tr><td>Total flotă</td><td class="num">' + F.num(tot) + '</td><td class="num">' + F.num(rows.reduce((a, x) => a + x.parts, 0)) + '</td><td class="num">' + F.num(rows.reduce((a, x) => a + x.labor, 0)) + '</td><td class="num">' + fin.length + '</td><td class="num">' + F.num(km) + '</td><td class="num">' + (km > 0 ? F.dec(tot / km, 2) : '—') + '</td><td class="num">' + dt + '</td></tr>';
     const table = '<section class="card"><div class="card-h"><h2>Pe vehicul</h2><span class="aside"><button class="btn sm" data-act="export-report">' + F.icon('down') + 'Export CSV</button></span></div>' + F.table({ cols: cols2, rows: rows, sort: sortOf('rep', { k: 'total', dir: 'desc' }), view: 'rep', foot: foot }) + '</section>';
     const rg = '<div class="tabs" role="group" aria-label="Perioadă">' + [['12m', 'Ultimele 12 luni'], ['an', 'Anul curent'], ['anprec', 'Anul trecut'], ['tot', 'Tot istoricul']].map(x => '<button type="button" data-act="range" data-id="' + x[0] + '" aria-pressed="' + (f.range === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
     return { title: 'Rapoarte', sub: 'Costuri calculate din intervențiile finalizate', actions: '', html: rg + kpis + '<div class="cols">' + chart + topCard + '</div>' + table };
@@ -1653,9 +1708,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button class="btn" data-act="export-json">' + F.icon('down') + 'Copie de rezervă (JSON)</button><button class="btn" data-act="import-json">' + F.icon('up') + 'Importă JSON</button>' +
       (st.hasDemo() ? '<button class="btn" data-act="clear-demo">' + F.icon('trash') + 'Șterge exemplele</button>' : '') + '<button class="btn danger" data-act="clear-all">' + F.icon('trash') + 'Șterge toate datele</button></div></section>';
     const how = '<section class="card"><div class="card-h"><h2>Cum se calculează scadențele</h2></div><div class="stack" style="gap:8px;max-width:760px"><p style="margin:0">Fiecare task are un interval în kilometri, în luni sau în ambele. Scadența este cea care vine prima, față de ultima execuție.</p>' +
-      '<p style="margin:0">Pentru kilometri, aplicația estimează data pe baza rulajului mediu din ultimele luni, calculat din actualizările de kilometraj. Un task devine <b>scadent curând</b> când mai sunt ' + set.warnDays + ' de zile (estimat) sau ' + F.num(set.warnKm) + ' km până la scadență, și <b>depășit</b> după aceasta.</p>' +
+      '<p style="margin:0">Pentru kilometri, aplicația estimează data pe baza rulajului mediu din ultimele luni, calculat din actualizările de kilometraj. Un task devine <b>scadent curând</b> când mai sunt ' + F.pl(set.warnDays, 'zi', 'zile') + ' (estimat) sau ' + F.num(set.warnKm) + ' km până la scadență, și <b>depășit</b> după aceasta.</p>' +
       '<p style="margin:0">Remorcile și semiremorcile nu au kilometraj: taskurile lor se urmăresc doar pe timp.</p></div></section>';
-    return { title: 'Setări', sub: '', actions: '', html: cfg + (F.cloudCard ? F.cloudCard() : '') + data + how };
+    return { title: 'Setări', sub: '', actions: '', html: '<div class="set">' + cfg + (F.cloudCard ? F.cloudCard() : '') + data + how + '</div>' };
   };
 })(window.F = window.F || {});
 
@@ -1686,9 +1741,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="row2">' + F.field.input('plate', 'Număr de înmatriculare', v.plate, { req: true, attrs: 'autocapitalize="characters" placeholder="CJ 12 ABC"' }) + F.field.select('type', 'Tip vehicul', F.TYPES, v.type) + '</div>' +
       '<div class="row3">' + F.field.input('make', 'Marcă', v.make, { req: true }) + F.field.input('model', 'Model', v.model) + F.field.input('year', 'An fabricație', v.year, { type: 'number', attrs: 'min="1980" max="2100"' }) + '</div>' +
       '<div class="row2">' + F.field.input('body', 'Caroserie', v.body, { hint: 'ex. prelată, frigorifică, cisternă, furgon' }) + F.field.input('vin', 'Serie șasiu (VIN)', v.vin) + '</div>' +
-      '<div class="row3">' + F.field.input('km', 'Kilometraj curent', v.km || 0, { type: 'number', attrs: 'min="0" step="1" inputmode="numeric"', hint: 'Pentru remorci poate rămâne 0.' }) + F.field.select('status', 'Stare', Object.keys(F.V_STATUS).map(k => [k, F.V_STATUS[k].label]), v.status) + F.field.input('driver', 'Șofer alocat', v.driver, { attrs: 'list="drv-names" autocomplete="off"' }) + '</div>' +
+      '<div class="row3">' + F.field.input('km', 'Kilometraj curent', v.km || 0, { type: 'number', attrs: 'min="0" step="1" inputmode="numeric"', hint: 'La remorci rămâne 0.' }) + F.field.select('status', 'Stare', Object.keys(F.V_STATUS).map(k => [k, F.V_STATUS[k].label]), v.status) + F.field.input('driver', 'Șofer alocat', v.driver, { attrs: 'list="drv-names" autocomplete="off"' }) + '</div>' +
       '<datalist id="drv-names">' + S().drivers.filter(d => d.status !== 'inactiv').map(d => '<option value="' + E(d.name) + '"></option>').join('') + '</datalist>' +
-      F.field.area('notes', 'Observații', v.notes) + errBox, F.btns('Salvează'), 'vehicle');
+      F.field.area('notes', 'Observații', v.notes) + errBox, F.btns('Salvează', true, n ? null : ['v-del', v.id]), 'vehicle');
   }
   F.act['v-new'] = () => vehicleForm(null);
   F.act['v-orders'] = d => { F.ui.f.ovid = d.id; F.nav('interventii'); };
@@ -1766,7 +1821,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="row2">' + F.field.input('name', 'Task', p.name, { req: true, attrs: 'placeholder="ex. Schimb ulei motor"' }) + F.field.select('cat', 'Categorie', F.CATS, p.cat) + '</div>' +
       '<div class="row2">' + F.field.input('intKm', 'Interval (km)', p.intKm, { type: 'number', attrs: 'min="0" step="500" inputmode="numeric"', hint: 'Doar pentru vehicule cu kilometraj.' }) + F.field.input('intMonths', 'Interval (luni)', p.intMonths, { type: 'number', attrs: 'min="0" max="120"', hint: 'Lasă gol dacă nu are interval pe timp.' }) + '</div>' +
       '<div class="row2">' + F.field.input('lastDate', 'Ultima execuție (data)', p.lastDate, { type: 'date' }) + F.field.input('lastKm', 'Ultima execuție (km)', p.lastKm, { type: 'number', attrs: 'min="0" inputmode="numeric"' }) + '</div>' +
-      F.field.area('notes', 'Observații', p.notes) + errBox, F.btns('Salvează'), 'plan');
+      F.field.area('notes', 'Observații', p.notes) + errBox, F.btns('Salvează', true, n ? null : ['p-del', p.id]), 'plan');
   }
   F.act['p-new'] = d => { if (need()) planForm(null, d.vid); };
   F.act['p-edit'] = d => { const p = S().plans.find(x => x.id === d.id); if (p) planForm(p); };
@@ -1787,7 +1842,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   F.act.done = d => {
     const p = S().plans.find(x => x.id === d.id), v = p && F.vOf(p.vid); if (!v) return;
     const m = F.motorized(v), pl = S().orders.find(o => o.status !== 'finalizata' && o.vid === v.id && (o.planIds || []).indexOf(p.id) >= 0);
-    F.dlg.open('Marchează efectuat', '<input type="hidden" name="id" value="' + E(p.id) + '"><p style="margin:0"><b>' + E(p.name) + '</b> · ' + F.plate(v.plate) + (pl ? '<br><span class="muted">Se finalizează intervenția programată din ' + F.fmtDate(pl.date) + '.</span>' : '') + '</p>' +
+    F.dlg.open('Marchează efectuat', '<input type="hidden" name="id" value="' + E(p.id) + '"><p class="what">' + F.plate(v.plate) + ' <b>' + E(p.name) + '</b></p>' + (pl ? '<p class="what muted">Se finalizează intervenția programată din ' + F.fmtDate(pl.date) + '.</p>' : '') +
       '<div class="row2">' + F.field.input('date', 'Data efectuării', F.today(), { type: 'date', req: true }) + (m ? F.field.input('km', 'Kilometraj', Math.max(v.km, 0), { type: 'number', req: true, attrs: 'min="0" inputmode="numeric"' }) : '<div></div>') + '</div>' +
       F.field.input('shop', 'Atelier', pl ? pl.shop : 'Atelier propriu') + '<div class="row2">' + F.field.input('parts', 'Cost piese (lei)', pl ? pl.parts : 0, { type: 'number', attrs: 'min="0" step="1"' }) + F.field.input('labor', 'Cost manoperă (lei)', pl ? pl.labor : 0, { type: 'number', attrs: 'min="0" step="1"' }) + '</div>' + errBox, F.btns('Marchează efectuat'), 'done');
   };
@@ -1816,7 +1871,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="row3">' + F.field.select('kind', 'Tip', Object.keys(F.KINDS).map(k => [k, F.KINDS[k]]), o.kind) + F.field.select('cat', 'Categorie', F.CATS, o.cat) + F.field.select('status', 'Stare', Object.keys(F.O_STATUS).map(k => [k, F.O_STATUS[k].label]), o.status) + '</div>' +
       '<div class="row3">' + F.field.input('date', 'Data', o.date, { type: 'date', req: true }) + F.field.input('km', 'Kilometraj', o.km || 0, { type: 'number', attrs: 'min="0" inputmode="numeric"' }) + F.field.input('shop', 'Atelier', o.shop) + '</div>' +
       '<div class="row3">' + F.field.input('parts', 'Piese (lei)', o.parts, { type: 'number', attrs: 'min="0" step="1"' }) + F.field.input('labor', 'Manoperă (lei)', o.labor, { type: 'number', attrs: 'min="0" step="1"' }) + F.field.input('downtime', 'Zile imobilizare', o.downtime, { type: 'number', attrs: 'min="0" max="365"' }) + '</div>' +
-      '<div class="field"><span class="lbl">Taskuri din plan rezolvate de această intervenție</span><div class="checks" id="plan-checks">' + planChecks(o.vid, o.planIds || []) + '</div><span class="hint">Se actualizează ultima execuție a taskurilor bifate, dacă starea este Finalizată.</span></div>' + errBox, F.btns('Salvează'), 'order');
+      '<div class="field"><span class="lbl">Taskuri din plan rezolvate de această intervenție</span><div class="checks" id="plan-checks">' + planChecks(o.vid, o.planIds || []) + '</div><span class="hint">Se actualizează ultima execuție a taskurilor bifate, dacă starea este Finalizată.</span></div>' + errBox, F.btns('Salvează', true, n ? null : ['o-del', o.id]), 'order');
   }
   F.act['o-new'] = d => { if (need()) orderForm(null, d.vid); };
   F.act['o-edit'] = d => { const o = S().orders.find(x => x.id === d.id); if (o) orderForm(o); };
@@ -1880,7 +1935,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       F.field.input('expiry', 'Valabil până la', d.expiry, { type: 'date', req: true, attrs: noexp ? 'disabled' : '' }) +
       '<div class="toolbar"><span class="muted">Prelungește cu:</span>' + add.map(x => '<button type="button" class="btn sm" data-act="exp-add" data-m="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
       (drv ? '<label class="check"><input type="checkbox" name="noexp" data-change="noexp"' + (noexp ? ' checked' : '') + '> Documentul nu expiră</label>' : '') +
-      F.field.area('notes', 'Observații', d.notes) + errBox, (F.photos.on() ? '<button type="button" class="btn" data-act="doc-photos-next">' + F.icon('cam') + 'Salvează și adaugă poze</button>' : '') + F.btns('Salvează'), 'doc');
+      F.field.area('notes', 'Observații', d.notes) + errBox, F.btns('Salvează', true, n ? null : ['d-del', d.id], F.photos.on() ? '<button type="button" class="btn" data-act="doc-photos-next">' + F.icon('cam') + 'Salvează și adaugă poze</button>' : ''), 'doc');
   }
   F.act['doc-photos-next'] = (d, el) => F.submit.doc(el.form, true);
   F.change.noexp = el => { const i = el.form.elements[el.dataset.exp || 'expiry']; i.disabled = el.checked; if (el.checked) i.value = ''; };
@@ -1988,7 +2043,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const dstate = d => { const m = F.D_STATUS[d.status] || F.D_STATUS.activ; return F.chip(m.cls, m.icon, m.label); };
   const docChips = (d, h) => !active(d) ? F.chip('', 'minus', 'Nu se urmăresc')
     : h.over ? F.chip('over', 'alert', F.pl(h.over, 'expirat', 'expirate')) + (h.soon ? ' ' + F.chip('soon', 'clock', h.soon + ' curând') : '')
-    : h.soon ? F.chip('soon', 'clock', F.pl(h.soon, 'expiră curând', 'expiră curând'))
+    : h.soon ? F.chip('soon', 'clock', h.soon + ' expiră curând')
     : h.n ? F.chip('ok', 'check', 'La zi') : F.chip('', 'minus', 'Fără documente');
   const lack = n => (n === 1 ? 'lipsește 1' : 'lipsesc ' + n); // usual documents that were never entered
   const phone = d => { const n = String(d.phone || '').replace(/[^\d+]/g, ''); return n ? '<a href="tel:' + E(n) + '">' + E(d.phone) + '</a>' : ''; };
@@ -2007,20 +2062,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       { k: 'name', l: 'Șofer', title: true, s: d => F.nameKey(d.name), r: d => F.dlink(d) + (d.phone ? '<span class="sub">' + phone(d) + '</span>' : '') },
       { k: 'veh', l: 'Vehicul', s: d => F.vehiclesOf(d, s).map(v => F.plateKey(v.plate)).sort()[0] || '~', r: plates },
       { k: 'docs', l: 'Documente', s: d => (active(d) ? -(h[d.id].over * 1000 + h[d.id].soon) + (h[d.id].n ? 0 : 0.5) : 1), r: d => { const m = active(d) && h[d.id].n ? F.missingDocs(d, s).length : 0; return docChips(d, h[d.id]) + (m ? '<span class="sub">' + lack(m) + '</span>' : ''); } },
-      { k: 'first', l: 'Prima expirare', s: d => (active(d) && h[d.id].first ? h[d.id].first.expiry : '9999'), r: d => { const x = active(d) && h[d.id].first; return x ? F.fmtDate(x.expiry) + '<span class="sub">' + E(x.type) + '</span>' : '—'; } },
-      { k: 'status', l: 'Stare', s: d => (active(d) ? 0 : 1), r: dstate },
-      { k: 'act', l: '', act: true, r: d => '<button class="icon-btn" data-act="drv-edit" data-id="' + E(d.id) + '" aria-label="Editează ' + E(d.name) + '">' + F.icon('edit') + '</button>' }
+      { k: 'first', l: 'Prima expirare', s: d => (active(d) && h[d.id].first ? h[d.id].first.expiry : '9999'), r: d => { const x = active(d) && h[d.id].first; return x ? F.fmtDate(x.expiry) + '<span class="sub">' + E(x.type) + '</span>' : '<span class="dim">—</span>'; }, off: d => !h[d.id].over && !h[d.id].soon },
+      { k: 'status', l: 'Stare', s: d => (active(d) ? 0 : 1), r: dstate, off: active },
+      { k: 'act', l: '', act: true, r: d => '<button class="icon-btn" data-act="drv-edit" data-id="' + E(d.id) + '" aria-label="Editează ' + E(d.name) + '" title="Editează">' + F.icon('edit') + '</button>' }
     ];
-    const tool = '<div class="toolbar">' + F.search('fl-rq', 'rq', 'Caută după nume, telefon, număr…') +
+    const tool = '<div class="toolbar filters">' + F.search('fl-rq', 'rq', 'Caută după nume, telefon, număr…') +
       F.sel('fl-rdoc', 'rdoc', [['over', 'Cu documente expirate'], ['soon', 'Expiră curând'], ['miss', 'Cu documente lipsă'], ['none', 'Fără documente']], 'Toate documentele', 'Documente') +
       F.sel('fl-rstatus', 'rstatus', Object.keys(F.D_STATUS).map(k => [k, F.D_STATUS[k].label]), 'Toate stările', 'Stare') + '</div>';
-    return '<section class="card">' + tool + (rows.length ? F.table({ cols: cols, rows: rows, sort: F.sortOf('soferi', { k: 'name', dir: 'asc' }), view: 'soferi' }) : '<div class="empty"><h3>Niciun șofer găsit</h3>Schimbă filtrele.</div>') + '</section>';
+    return '<section class="card">' + tool + (rows.length ? F.table({ cols: cols, rows: rows, sort: F.sortOf('soferi', { k: 'name', dir: 'asc' }), view: 'soferi', cls: 't-drv' }) : '<div class="empty"><h3>Niciun șofer găsit</h3>Schimbă filtrele.</div>') + '</section>';
   }
 
   function docsCard(s, today) {
     const f = F.ui.f, mine = s.drivers.filter(active).sort(byName), ids = mine.map(d => d.id);
     const items = s.docs.filter(d => ids.indexOf(d.did) >= 0 && (!f.rdid || d.did === f.rdid) && (!f.rtype || d.type === f.rtype) && (!f.rstat || F.docInfo(d, s.settings, today).status === f.rstat));
-    const tool = '<div class="toolbar">' + F.sel('fl-rdid', 'rdid', mine.map(d => [d.id, d.name]), 'Toți șoferii', 'Șofer') + F.sel('fl-rtype', 'rtype', F.DRV_DOC_TYPES, 'Toate documentele', 'Tip document') +
+    const tool = '<div class="toolbar filters">' + F.sel('fl-rdid', 'rdid', mine.map(d => [d.id, d.name]), 'Toți șoferii', 'Șofer') + F.sel('fl-rtype', 'rtype', F.DRV_DOC_TYPES, 'Toate documentele', 'Tip document') +
       F.sel('fl-rstat', 'rstat', [['over', 'Expirate'], ['soon', 'Expiră curând'], ['ok', 'Valide'], ['none', 'Fără termen']], 'Toate stările', 'Stare') + '</div>';
     return '<section class="card">' + tool + (items.length ? F.docTable(items, { view: 'sdocs', drivers: true }) : '<div class="empty"><h3>Niciun document</h3>Adaugă documentele din fișa fiecărui șofer.</div>') + '</section>';
   }
@@ -2051,16 +2106,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!d) return Object.assign(F.views.soferi(), { sub: 'Șoferul nu mai există.' });
     const h = F.driverHealth(d, s, today), docs = s.docs.filter(x => x.did === d.id), miss = F.missingDocs(d, s), eid = E(d.id), name = String(d.name || 'Fără nume');
     const kv = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
-    const head = '<section class="card"><div class="vhead"><span class="ava" aria-hidden="true">' + E(name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase()) + '</span>' +
-      '<div><div style="font-size:20px;font-weight:600">' + E(name) + '</div><div class="muted">' + (phone(d) || 'Fără telefon') + '</div></div>' + dstate(d) +
-      '<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="drv-edit" data-id="' + eid + '">' + F.icon('edit') + 'Editează</button><button class="btn danger" data-act="drv-del" data-id="' + eid + '">' + F.icon('trash') + 'Șterge</button></div></div>' +
-      '<dl class="kv" style="margin:16px 0 0">' + kv('Vehicul', plates(d)) + kv('Categorii permis', E(d.cats || '—')) + kv('Angajat din', F.fmtDate(d.hired)) + kv('Documente', docChips(d, h) + (active(d) && docs.length && miss.length ? ' <span class="muted" style="font-weight:400">' + lack(miss.length) + '</span>' : '')) + '</dl>' +
-      (d.notes ? '<p class="muted" style="margin:12px 0 0">' + E(d.notes) + '</p>' : '') + '</section>';
+    const facts = '<section class="card"><dl class="kv">' + kv('Vehicul', plates(d)) + kv('Categorii permis', E(d.cats || '—')) + kv('Angajat din', F.fmtDate(d.hired)) + kv('Documente', docChips(d, h) + (active(d) && docs.length && miss.length ? '<span class="muted">, ' + lack(miss.length) + '</span>' : '')) + '</dl>' +
+      (d.notes ? '<p class="after muted">' + E(d.notes) + '</p>' : '') + '</section>';
     const usual = cls => '<button class="btn ' + cls + '" data-act="drv-docs" data-id="' + eid + '">Adaugă documentele uzuale</button>';
-    const card = '<section class="card"><div class="card-h"><h2>Documente</h2><span class="aside">' + (docs.length && miss.length ? usual('sm') + ' ' : '') + '<button class="btn sm" data-act="d-new" data-did="' + eid + '">' + F.icon('plus') + 'Document</button></span></div>' +
-      (docs.length ? F.docTable(docs, { view: 'sofer', drivers: true, noOwner: true }) + (miss.length ? '<p class="muted" style="margin:12px 0 0">Nu sunt trecute: ' + E(miss.join(', ')) + '.</p>' : '')
+    const card = '<section class="card"><div class="card-h"><h2>Documente</h2><span class="aside">' + (docs.length && miss.length ? usual('sm') : '') + '<button class="btn sm" data-act="d-new" data-did="' + eid + '">' + F.icon('plus') + 'Document</button></span></div>' +
+      (docs.length ? F.docTable(docs, { view: 'sofer', drivers: true, noOwner: true }) + (miss.length ? '<p class="after muted">Nu sunt trecute: ' + E(miss.join(', ')) + '.</p>' : '')
         : '<div class="empty"><p style="margin-top:0">Nu există documente înregistrate.</p>' + usual('primary') + '</div>') + '</section>';
-    return { title: name, sub: '', actions: '<a class="btn" href="#soferi">' + F.icon('back') + 'Șoferi</a>', html: head + card };
+    return { title: name, tag: dstate(d), subHtml: phone(d) || 'Fără telefon', back: ['soferi', 'Șoferi'], actions: '<button class="btn" data-act="drv-edit" data-id="' + eid + '">Editează</button>', html: facts + card };
   };
 
   // ---- adding, editing, deleting ----------------------------------------------------------------------
@@ -2074,7 +2126,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="row2">' + F.field.input('name', 'Nume și prenume', d.name, { req: true, attrs: 'autocomplete="off" autocapitalize="words"' }) + F.field.input('phone', 'Telefon', d.phone, { type: 'tel', attrs: 'autocomplete="off"' }) + '</div>' +
       '<div class="row2">' + (vs.length ? F.field.select('vid', 'Vehicul alocat', [['', 'Fără vehicul']].concat(vs), n ? '' : mainVehicle(d)) : '') + F.field.select('status', 'Stare', [['activ', 'Activ'], ['inactiv', 'Inactiv (fără alerte)']], active(d) ? 'activ' : 'inactiv') + '</div>' +
       '<div class="row2">' + F.field.input('cats', 'Categorii permis', d.cats, { attrs: 'placeholder="ex. C, CE" autocomplete="off" autocapitalize="characters"' }) + F.field.input('hired', 'Angajat din', d.hired, { type: 'date' }) + '</div>' +
-      F.field.area('notes', 'Observații', d.notes) + errBox, F.btns('Salvează'), 'driver');
+      F.field.area('notes', 'Observații', d.notes) + errBox, F.btns('Salvează', true, n ? null : ['drv-del', d.id]), 'driver');
   }
   F.act['drv-new'] = () => driverForm(null);
   F.act['drv-edit'] = x => { const d = F.dOf(x.id); if (d) driverForm(d); };
@@ -2152,7 +2204,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const used = () => S().docs.reduce((a, d) => a + P.of(d).reduce((b, f) => b + (Number(f.s) || 0), 0), 0);
   const size = b => (b < 1024 * 1024 ? F.num(Math.max(1, b / 1024)) + ' KB' : F.dec(b / 1024 / 1024, 1) + ' MB');
   P.usage = () => { const u = used(); return P.on() ? (u ? ' Pozele documentelor ocupă ' + size(u) + ' din ' + size(TOTAL) + ' și nu intră în copia de rezervă.' : ' Pozele documentelor nu intră în copia de rezervă.') : ''; };
-  P.btn = d => { if (!P.on()) return ''; const n = P.of(d).length; return '<button class="btn sm ph-btn" data-act="doc-photos" data-id="' + E(d.id) + '" aria-label="' + (n ? 'Vezi pozele (' + n + ')' : 'Adaugă poze') + '" title="' + (n ? 'Vezi pozele' : 'Adaugă poze') + '">' + F.icon('cam') + (n || '') + '</button> '; };
+  P.btn = d => { if (!P.on()) return ''; const n = P.of(d).length; return '<button class="btn sm quiet ph-btn" data-act="doc-photos" data-id="' + E(d.id) + '" aria-label="' + (n ? 'Vezi pozele (' + n + ')' : 'Adaugă poze') + '" title="' + (n ? 'Vezi pozele' : 'Adaugă poze') + '">' + F.icon('cam') + (n || '') + '</button> '; };
   P.forget = () => { Object.keys(urls).forEach(p => { URL.revokeObjectURL(urls[p]); delete urls[p]; }); cur = ''; };
   P.drop = paths => { if (paths && paths.length) C.api.removeFiles(paths).catch(() => { /* a file left behind does no harm */ }); };
 
@@ -2335,7 +2387,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (up ? F.field.input('password2', 'Repetă parola', '', { type: 'password', attrs: 'autocomplete="new-password"' }) : '') +
       '<div class="err" role="alert"></div><button class="btn primary" type="submit">' + (up ? 'Creează cont' : 'Intră') + '</button></form>' +
       '<p class="gate-alt">' + (up ? 'Ai deja cont? <button type="button" class="linkbtn" data-act="g-mode" data-m="login">Intră în cont</button>' : 'Nu ai cont? <button type="button" class="linkbtn" data-act="g-mode" data-m="signup">Creează unul</button>') + '</p>' +
-      '<p class="gate-fine">Bază de date: ' + E(host()) + (C.config() && !C.config().fixed ? ' · <button type="button" class="linkbtn" data-act="g-reconfig">schimbă</button>' : '') + '</p></div>';
+      (C.config() && !C.config().fixed ? '<p class="gate-fine">Bază de date: ' + E(host()) + ' <button type="button" class="linkbtn" data-act="g-reconfig">schimbă</button></p>' : '') + '</div>';
   }
 
   function pendingHtml(s) {
@@ -2502,7 +2554,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<p style="margin:0">Fiecare cont are propria flotă. Tu vezi aici doar adresele de email, nu și datele celorlalți, iar ei nu le văd pe ale tale. Pentru a adăuga oameni, trimite-le linkul aplicației (sau fișierul cu proiectul inclus); fiecare își creează singur contul din ecranul de conectare.</p>' +
       '<p style="margin:0">Cine are acces la proiectul Supabase poate deschide acolo toate tabelele și pozele, inclusiv actele șoferilor din celelalte flote. Nu da acces la proiect decât cui are nevoie.</p>' +
       '<p style="margin:0">Poți bloca un cont de aici (nu mai poate citi sau salva nimic, dar datele lui rămân). Un cont se șterge definitiv, împreună cu datele lui, din Supabase, la <b>Authentication → Users</b>. Dacă are poze, șterge întâi folderul lui din <b>Storage → flota-documente</b> (numele folderului este UID-ul contului), altfel Supabase refuză ștergerea.</p></div></section>';
-    return Object.assign(base, { html: '<section class="card"><div class="card-h"><h2>Conturi</h2><span class="aside">' + F.pl(rows.length, 'cont', 'conturi') + '</span></div>' + F.table({ cols: cols, rows: rows, view: 'users' }) + '</section>' + how });
+    return Object.assign(base, { html: '<section class="card"><div class="card-h"><h2>Conturi</h2><span class="aside">' + F.pl(rows.length, 'cont', 'conturi') + '</span></div>' + F.table({ cols: cols, rows: rows, view: 'users', cls: 't-users' }) + '</section>' + how });
   };
   F.act['u-role'] = async d => {
     const who = (C.team || []).find(x => x.user_id === d.id); if (!who) return;
@@ -2534,6 +2586,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   'use strict';
   const E = F.esc, $ = id => document.getElementById(id);
   const NAV = [['panou', 'Panou', 'grid'], ['flota', 'Flotă', 'truck'], ['soferi', 'Șoferi', 'user'], ['mentenanta', 'Mentenanță', 'cal'], ['interventii', 'Intervenții', 'clip'], ['documente', 'Documente', 'doc'], ['rapoarte', 'Rapoarte', 'chart'], ['setari', 'Setări', 'sliders']];
+  const MAIN = 4; // on a phone the rest are behind "Mai mult"
   const FIXED = NAV.map(n => n[0]).concat(['utilizatori']);
   const ONE = /^(vehicul|sofer)-([A-Za-z0-9-]{1,64})$/; // pages of a single vehicle or driver
   let pending = false;
@@ -2542,8 +2595,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ''; }
     return FIXED.indexOf(h) >= 0 || ONE.test(h) ? h : '';
   };
+  // The "Mai mult" list of the phone bar.
+  const menu = on => {
+    if (F.ui.menu === on) return; F.ui.menu = on;
+    const x = $('nav-x'), b = document.querySelector('.nav-more'); if (x) { x.classList.toggle('open', on); b.setAttribute('aria-expanded', on); }
+  };
   F.nav = route => {
-    const same = F.ui.route === route; F.ui.route = route;
+    const same = F.ui.route === route; F.ui.route = route; if (!same) F.ui.more = {};
     try { if (location.hash.slice(1) !== route) location.hash = route; } catch (e) { /* hash not available */ }
     if (same) render(); else { render(); window.scrollTo(0, 0); }
   };
@@ -2556,16 +2614,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     s.docs.forEach(d => { if (F.vOf(d.vid) && F.docInfo(d, s.settings, today).status === 'over') exp++; });
     s.drivers.forEach(d => { if (d.status !== 'inactiv') dexp += F.driverHealth(d, s, today).over; });
     const one = ONE.exec(F.ui.route), cur = one ? (one[1] === 'sofer' ? 'soferi' : 'flota') : F.ui.route === 'utilizatori' ? 'setari' : F.ui.route, badge = { soferi: dexp, mentenanta: over, documente: exp };
-    $('nav').innerHTML = NAV.map(n => '<a href="#' + n[0] + '"' + (n[0] === cur ? ' aria-current="page"' : '') + '>' + F.icon(n[2]) + '<span class="nl">' + n[1] + '</span>' + (badge[n[0]] ? '<span class="badge" aria-label="' + badge[n[0]] + ' depășite">' + badge[n[0]] + '</span>' : '') + '</a>').join('');
+    const count = n => (n ? '<span class="badge" aria-label="' + n + ' depășite">' + n + '</span>' : ''), rest = NAV.slice(MAIN);
+    const link = n => '<a href="#' + n[0] + '"' + (n[0] === cur ? ' aria-current="page"' : '') + '>' + F.icon(n[2]) + '<span class="nl">' + n[1] + '</span>' + count(badge[n[0]]) + '</a>';
+    $('nav').innerHTML = NAV.slice(0, MAIN).map(link).join('') +
+      '<button type="button" class="nav-more' + (rest.some(n => n[0] === cur) ? ' on' : '') + '" data-act="nav-more" aria-expanded="' + F.ui.menu + '" aria-controls="nav-x">' + F.icon('dots') + '<span class="nl">Mai mult</span>' + count(rest.reduce((a, n) => a + (badge[n[0]] || 0), 0)) + '</button>' +
+      '<div class="nav-x' + (F.ui.menu ? ' open' : '') + '" id="nav-x">' + rest.map(link).join('') + '</div>';
     if (st.mode === 'cloud') F.gate.foot(); else $('rail-foot').textContent = st.mode === 'db' ? 'Datele se salvează automat.' : st.mode === 'local' ? 'Salvat în acest browser.' : st.mode === 'memory' ? 'Fără salvare.' : '';
-    let msg = '', warn = true, btn = '';
+    let msg = '', warn = true, long = false, btn = '';
     if (st.error) msg = 'Conexiunea la baza de date s-a întrerupt. Modificările noi s-ar putea să nu se salveze; reîncarcă pagina.';
     else if (st.slow) msg = 'Datele nu pot fi accesate încă. Ce vezi poate fi depășit.';
     else if (st.mode === 'memory') msg = 'Salvarea în browser nu este disponibilă aici: vezi o flotă de exemplu, iar modificările se pierd la închiderea paginii.';
     else if (st.mode === 'cloud' && F.cloud.offline) msg = 'Fără conexiune la server. Ce vezi poate fi depășit, iar modificările noi nu se salvează până revine conexiunea.';
-    else if (st.mode === 'cloud' && F.cloud.updateNotice()) { const u = F.cloud.updateNotice(); warn = false; msg = u.msg; btn = '<span class="banner-btns">' + u.btn + '</span>'; }
-    else if ((st.mode === 'db' || st.mode === 'local' || st.mode === 'cloud') && st.ready && st.hasDemo()) { warn = false; msg = 'Datele afișate sunt exemple. Șterge-le când vrei să începi cu flota ta.'; btn = '<button class="btn sm" data-act="clear-demo">Șterge exemplele</button>'; }
-    $('banner').innerHTML = msg ? '<div class="banner' + (warn ? ' warn' : '') + '" role="status">' + F.icon(warn ? 'alert' : 'clock') + '<span>' + msg + '</span>' + btn + '</div>' : '';
+    else if (st.mode === 'cloud' && F.cloud.updateNotice()) { const u = F.cloud.updateNotice(); warn = false; long = true; msg = u.msg; btn = '<span class="banner-btns">' + u.btn + '</span>'; }
+    else if ((st.mode === 'db' || st.mode === 'local' || st.mode === 'cloud') && st.ready && st.hasDemo()) { warn = false; msg = 'Datele afișate sunt exemple.'; btn = '<button class="btn sm" data-act="clear-demo">Șterge exemplele</button>'; }
+    $('banner').innerHTML = msg ? '<div class="banner' + (warn ? ' warn' : long ? ' long' : '') + '" role="status">' + (warn ? F.icon('alert') : '') + '<span>' + msg + '</span>' + btn + '</div>' : '';
   }
 
   function render() {
@@ -2576,22 +2638,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const st = F.store, top = $('top'), view = $('view');
     if (!st.ready) { top.innerHTML = '<h1>Mentenanță flotă</h1>'; view.innerHTML = '<div class="empty">' + (st.error ? 'Datele nu au putut fi încărcate (' + E(st.error) + ').' : 'Se încarcă datele flotei…') + '</div>'; return; }
     const r = F.ui.route, one = ONE.exec(r), out = one ? F.views[one[1]](one[2]) : (F.views[r] || F.views.panou)();
-    top.innerHTML = '<h1>' + E(out.title) + '</h1>' + (out.actions ? '<div class="top-actions">' + out.actions + '</div>' : '') + (out.sub ? '<div class="sub">' + E(out.sub) + '</div>' : '');
-    view.innerHTML = out.html;
-    if (keep) { const el = $(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch (e) { /* not a text field */ } } }
+    top.innerHTML = (out.back ? '<div class="back"><a href="#' + out.back[0] + '">' + F.icon('back') + E(out.back[1]) + '</a></div>' : '') + '<h1>' + (out.h1 || E(out.title)) + '</h1>' + (out.tag || '') +
+      (out.actions ? '<div class="top-actions">' + out.actions + '</div>' : '') + (out.sub || out.subHtml ? '<div class="sub">' + (out.subHtml || E(out.sub)) + '</div>' : '');
+    view.innerHTML = out.html; F.charts.fit(view);
+    if (keep) { const el = $(keep.id); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.a, keep.b); } catch (e) { /* not a text field */ } } }
   }
   F.render = render;
 
   // ---- events ---------------------------------------------------------------------------------
   document.addEventListener('click', e => {
-    const el = e.target.closest && e.target.closest('[data-act]'); if (!el) return;
-    const a = el.dataset.act;
+    const el = e.target.closest && e.target.closest('[data-act]'), a = el ? el.dataset.act : '';
+    if (a === 'nav-more') { menu(!F.ui.menu); return; }
+    menu(false); // a tap anywhere else closes the list, also on one of its links
+    if (!el) return;
     if (a === 'close') { F.dlg.close(); return; }
     if (a === 'yes') { const r = F.dlg.resolve; F.dlg.resolve = null; F.dlg.close(); if (r) r(true); return; }
     if (a === 'sort') { const v = el.dataset.view, k = el.dataset.k, c = F.ui.sort[v]; F.ui.sort[v] = c && c.k === k ? { k: k, dir: c.dir === 'asc' ? 'desc' : 'asc' } : { k: k, dir: 'asc' }; render(); return; }
     if (a === 'range') { F.ui.f.range = el.dataset.id; render(); return; }
+    if (a === 'more') { // the rest of a long list; the keyboard goes on from the first new row
+      const had = el.closest('.card').querySelectorAll('tbody tr').length; F.ui.more[el.dataset.view] = Number(el.dataset.n); render();
+      const tr = $('view').querySelectorAll('tbody tr')[had], to = tr && tr.querySelector('a, button'); if (to) to.focus({ preventScroll: true });
+      return;
+    }
     if (F.act[a]) { e.preventDefault(); F.act[a](el.dataset, el); }
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   document.addEventListener('submit', e => {
     const f = e.target.closest && e.target.closest('form[data-form]'); if (!f) return;
     e.preventDefault(); if (F.submit[f.dataset.form]) F.submit[f.dataset.form](f);
@@ -2603,7 +2674,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (t.dataset && t.dataset.change && F.change[t.dataset.change]) F.change[t.dataset.change](t);
   });
   document.addEventListener('focusout', () => { setTimeout(() => { if (pending) render(); }, 0); });
-  window.addEventListener('hashchange', () => { const r = routeFromHash(); if (r && r !== F.ui.route) { F.ui.route = r; render(); window.scrollTo(0, 0); } });
+  window.addEventListener('hashchange', () => { const r = routeFromHash(); if (r && r !== F.ui.route) { F.ui.route = r; F.ui.more = {}; render(); window.scrollTo(0, 0); } });
 
   const dlg = $('dlg');
   dlg.addEventListener('click', e => { if (e.target === dlg) F.dlg.close(); });
