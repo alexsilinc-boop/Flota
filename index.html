@@ -7,6 +7,24 @@
 <!-- tab icon: the truck of the menu, filled so that it is still clear at 16 px -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5bd3'/%3E%3Cpath fill='%23fff' d='M4 8h12v12H4zM18 12h6l4 4v4H18z'/%3E%3Cg fill='%23fff' stroke='%230b5bd3' stroke-width='1.4'%3E%3Ccircle cx='9' cy='21' r='3.7'/%3E%3Ccircle cx='23' cy='21' r='3.7'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:search" content="Aplicație de gestionare a mentenanței pentru o flotă de vehicule: capuri tractor, semiremorci, camioane, utilitare și autoturisme. Se urmăresc scadențele de service pe kilometri și pe timp, intervențiile cu costuri, documentele (ITP, RCA, tahograf), șoferii cu documentele lor (permis, atestat, card tahograf, avize) și rapoarte de cost. Arată ca un panou de dispecerat cu bară laterală, indicatoare de stare și numere de înmatriculare în stil european. Similară cu un program de fleet management sau un registru de service.">
+<script>
+/* Light or dark: as the device asks, or as chosen in Setări and kept in this browser.
+   Loaded in the <head>, so that the page is never drawn in the other colours first. The colours themselves are at the top of css/style.css. */
+(function (F) {
+  'use strict';
+  const KEY = 'flota-theme', root = document.documentElement;
+  const show = v => { F.theme.now = v; if (v === 'device') delete root.dataset.theme; else root.dataset.theme = v; };
+  F.theme = {
+    now: 'device',
+    set(v) {
+      show(v === 'light' || v === 'dark' ? v : 'device');
+      try { if (F.theme.now === 'device') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) { /* no storage here: the choice lasts until the page is closed */ }
+    }
+  };
+  try { const v = localStorage.getItem(KEY); if (v === 'light' || v === 'dark') show(v); } catch (e) { /* no storage here */ }
+})(window.F = window.F || {});
+
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -159,7 +177,8 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 .hint { font-size: 14px; color: var(--ink-3); } .what { margin: 0; } .what .plate { margin-right: 6px; }
 .field.bad input, .field.bad select { border-color: var(--over-fg); } .err { color: var(--over-fg); font-weight: 600; } .err:empty { display: none; }
 .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-input[type="checkbox"] { width: 17px; height: 17px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.pick { display: flex; flex-wrap: wrap; gap: 0 28px; margin-bottom: 4px; } .pick .check { padding: 8px 0; }
 .checks { display: flex; flex-direction: column; max-height: 176px; overflow: auto; border: 1px solid var(--line-2); border-radius: 6px; padding: 5px 0; }
 .checks label, .check { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; } .checks label { padding: 5px 10px; } .checks > .hint { padding: 5px 10px; }
 
@@ -286,7 +305,7 @@ details.tv { margin-top: 10px; } details.tv summary { cursor: pointer; color: va
   .t-users td.ttl { grid-area: 1 / 1 / 2 / 5; } .t-users .c-role { grid-area: 2 / 1; } .t-users .c-created { grid-area: 2 / 2 / 3 / 5; } .t-users td.act { grid-area: 3 / 1 / 4 / 5; margin: 4px 0 0; } .t-users td.act .tdc { justify-content: flex-start; flex-wrap: wrap; gap: 6px; } .t-users td.act .tdc:empty { display: none; }
 }
 @media (min-width: 621px) and (max-width: 940px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpis > .kpi:last-child:nth-child(odd) { grid-column: auto; } }
-@media (max-width: 620px) { .row2, .row3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .row2, .row3 { grid-template-columns: minmax(0, 1fr); } .pick { flex-direction: column; } }
 @media (max-width: 350px) { .nav > a, .nav-more { font-size: 11px; } .t-ord .c-km, .t-ord .c-status { grid-area: 3 / 1 / 4 / 4; } }
 
 /* online mode: full-screen steps (set-up, sign in, waiting for approval) and the side-bar footer */
@@ -1706,13 +1725,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="row2">' + F.field.input('warnDays', 'Avertizează cu (zile)', set.warnDays, { type: 'number', attrs: 'min="1" max="365" inputmode="numeric"', hint: 'Pentru scadențe pe timp și documente.' }) +
       F.field.input('warnKm', 'Avertizează cu (km)', set.warnKm, { type: 'number', attrs: 'min="100" max="50000" step="100" inputmode="numeric"', hint: 'Pentru scadențe pe kilometri.' }) + '</div>' +
       '<div class="err" role="alert"></div><div><button class="btn primary" type="submit">Salvează</button></div></form></section>';
+    const look = '<section class="card"><div class="card-h"><h2 id="look-h">Aspect</h2></div><div class="pick" role="radiogroup" aria-labelledby="look-h" aria-describedby="look-n">' +
+      [['device', 'La fel ca dispozitivul'], ['light', 'Luminos'], ['dark', 'Întunecat']].map(o => '<label class="check"><input type="radio" name="theme" id="f-theme-' + o[0] + '" value="' + o[0] + '" data-change="theme"' + (F.theme.now === o[0] ? ' checked' : '') + '>' + o[1] + '</label>').join('') +
+      '</div><div class="hint" id="look-n">Alegerea se aplică doar pe acest dispozitiv.</div></section>';
     const data = '<section class="card"><div class="card-h"><h2>Date</h2></div><p class="muted" style="margin-top:0">' + E(mode) + '</p><div class="toolbar">' +
       '<button class="btn" data-act="export-json">' + F.icon('down') + 'Copie de rezervă (JSON)</button><button class="btn" data-act="import-json">' + F.icon('up') + 'Importă JSON</button>' +
       (st.hasDemo() ? '<button class="btn" data-act="clear-demo">' + F.icon('trash') + 'Șterge exemplele</button>' : '') + '<button class="btn danger" data-act="clear-all">' + F.icon('trash') + 'Șterge toate datele</button></div></section>';
     const how = '<section class="card"><div class="card-h"><h2>Cum se calculează scadențele</h2></div><div class="stack" style="gap:8px;max-width:760px"><p style="margin:0">Fiecare task are un interval în kilometri, în luni sau în ambele. Scadența este cea care vine prima, față de ultima execuție.</p>' +
       '<p style="margin:0">Pentru kilometri, aplicația estimează data pe baza rulajului mediu din ultimele luni, calculat din actualizările de kilometraj. Un task devine <b>scadent curând</b> când mai sunt ' + F.pl(set.warnDays, 'zi', 'zile') + ' (estimat) sau ' + F.num(set.warnKm) + ' km până la scadență, și <b>depășit</b> după aceasta.</p>' +
       '<p style="margin:0">Remorcile și semiremorcile nu au kilometraj: taskurile lor se urmăresc doar pe timp.</p></div></section>';
-    return { title: 'Setări', sub: '', actions: '', html: '<div class="set">' + cfg + (F.cloudCard ? F.cloudCard() : '') + data + how + '</div>' };
+    return { title: 'Setări', sub: '', actions: '', html: '<div class="set">' + cfg + look + (F.cloudCard ? F.cloudCard() : '') + data + how + '</div>' };
   };
 })(window.F = window.F || {});
 
@@ -1940,6 +1962,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       F.field.area('notes', 'Observații', d.notes) + errBox, F.btns('Salvează', true, n ? null : ['d-del', d.id], F.photos.on() ? '<button type="button" class="btn" data-act="doc-photos-next">' + F.icon('cam') + 'Salvează și adaugă poze</button>' : ''), 'doc');
   }
   F.act['doc-photos-next'] = (d, el) => F.submit.doc(el.form, true);
+  F.change.theme = el => F.theme.set(el.value);
   F.change.noexp = el => { const i = el.form.elements[el.dataset.exp || 'expiry']; i.disabled = el.checked; if (el.checked) i.value = ''; };
   F.act['d-new'] = d => {
     if (!d.did && d.for !== 'driver') { if (need()) docForm(null, { vid: d.vid }); return; }
