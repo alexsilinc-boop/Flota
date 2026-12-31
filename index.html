@@ -1031,6 +1031,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     async signIn(email, pw) { return must(await client().auth.signInWithPassword({ email: email, password: pw })).session; },
     async signUp(email, pw) { return must(await client().auth.signUp({ email: email, password: pw })); },
     async signOut() { try { await client().auth.signOut({ scope: 'local' }); } catch (e) { /* the local session is dropped anyway */ } },
+    async sendCode(email) { must(await client().auth.resetPasswordForEmail(email)); },
+    async useCode(email, code) { must(await client().auth.verifyOtp({ email: email, token: code, type: 'recovery' })); },
+    async setPassword(pw, old) { must(await client().auth.updateUser(old ? { password: pw, current_password: old } : { password: pw })); },
     async myRole(uid) { const rows = must(await client().from('members').select('role,email').eq('user_id', uid)); return rows[0] || null; },
     fetchAll() { return pages('coll,id,data,updated_at'); },
     list() { return pages('coll,id,updated_at'); },
@@ -1127,6 +1130,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (d.user && Array.isArray(d.user.identities) && !d.user.identities.length) throw { __n: 1, code: 'user_already_exists', status: 422, message: 'exists' };
     return 'confirm'; // the project asks for an e-mail confirmation first
   };
+  // A new password signs out every other device: the server does that, when the pass each one holds runs out (an hour at most). Signing in once more shows that the old password is known, because
+  // unless a project is set to ("Require current password"), the server does not ask for it.
+  C.changePassword = async function (old, pw) { await api.signIn(st().user.email, old); await api.setPassword(pw, old); };
+  C.sendCode = email => api.sendCode(email); // for a forgotten password; the answer is the same when there is no such account
+  C.useCode = (email, code) => api.useCode(email, code); // works once and opens a session, in which the new password can be set
+  C.resetPassword = pw => api.setPassword(pw);
 
   // ---- data ---------------------------------------------------------------------------------------
   // copy: the rows come from this browser, not from the server.
@@ -1452,7 +1461,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="icon-btn" data-act="close" aria-label="Închide">' + F.icon('x') + '</button></div>' +
         '<div class="dlg-b">' + body + '</div><div class="dlg-f">' + footer + '</div></form>';
       if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
-      const first = d.querySelector('input:not([type=hidden]), select, textarea');
+      const first = d.querySelector('input:not([type=hidden]):not([hidden]), select, textarea');
       if (first && !first.disabled) first.focus();
     },
     close() { const d = F.dlg.el(); if (typeof d.close === 'function' && d.open) d.close(); else d.removeAttribute('open'); }
@@ -2467,12 +2476,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 </script>
 <script>
-/* Online mode, what people see: the full-screen steps (set-up, sign in, waiting for approval, errors), the Users screen,
+/* Online mode, what people see: the full-screen steps (set-up, sign in, forgotten password, waiting for approval, errors), the Users screen,
    the account card in Settings and the footer of the side bar. The logic behind them is in cloud.js. */
 (function (F) {
   'use strict';
   const E = F.esc, $ = id => document.getElementById(id), C = F.cloud, st = () => F.store;
-  const G = F.gate = { mode: 'login', msg: '', key: '' };
+  // mode: which sign-in screen: login, signup, forgot (asks for a code), code (code and new password). email: the address typed so far, taken
+  // along from one to the next. coded: the code was accepted, so a session is open and only the new password is missing.
+  const G = F.gate = { mode: 'login', msg: '', key: '', email: '', coded: false }, MAIL = /^\S+@\S+\.\S+$/;
   const val = (f, n) => (f.elements[n] ? String(f.elements[n].value).trim() : '');
   const fail = (f, msg, field) => { const e = f.querySelector('.err'); if (e) e.textContent = msg; const el = field && f.elements[field]; if (el && el.focus) el.focus(); return false; };
   const busy = (f, on, label) => { const b = f.querySelector('button[type=submit]'); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = label || 'Se conectează…'; } else if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = on; };
@@ -2483,6 +2494,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (c === 'invalid_credentials' || /invalid login credentials/i.test(m)) return 'Email sau parolă greșită.';
     if (c === 'email_not_confirmed') return 'Emailul nu a fost confirmat. Deschide linkul din mesajul primit sau cere administratorului să dezactiveze „Confirm email” în Supabase.';
     if (c === 'user_already_exists' || /already registered/i.test(m)) return 'Există deja un cont cu acest email. Intră în cont.';
+    if (c === 'same_password') return 'Aceasta este deja parola ta. Alege alta.';
+    if (c === 'otp_expired') return 'Codul este greșit sau a expirat. Verifică-l sau cere altul.';
     if (c === 'weak_password' || /password should be at least|weak password/i.test(m)) return 'Parola e prea slabă. Folosește cel puțin 6 caractere.';
     if (c === 'signup_disabled' || /signups? (are |is )?(not allowed|disabled)/i.test(m)) return 'Crearea de conturi noi este dezactivată în acest proiect. Cere administratorului proiectului să le activeze.';
     if (c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || n.status === 429) return 'Prea multe încercări. Așteaptă puțin și încearcă din nou.';
@@ -2510,18 +2523,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="gate-actions"><button class="btn primary" type="submit">Conectează</button><button type="button" class="linkbtn" data-act="g-local">Folosește fără cont, doar în acest browser</button></div></form></div>';
   }
 
+  const emailField = () => F.field.input('email', 'Email', G.email, { type: 'email', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' });
+  const whose = email => '<input type="email" name="email" value="' + E(email) + '" autocomplete="username" hidden>'; // tells the browser which saved password to replace
+  const newPw = () => F.field.input('password', 'Parola nouă', '', { type: 'password', attrs: 'autocomplete="new-password"', hint: 'Cel puțin 6 caractere.' }) +
+    F.field.input('password2', 'Repetă parola nouă', '', { type: 'password', attrs: 'autocomplete="new-password"' });
+  const link = (m, label) => '<button type="button" class="linkbtn" data-act="g-mode" data-m="' + m + '">' + label + '</button>';
+
   function loginHtml(s) {
     const up = G.mode === 'signup', note = G.msg || s.gateMsg;
     return '<div class="gate-card">' + brand + '<h1>' + (up ? 'Creează cont' : 'Intră în cont') + '</h1>' +
       '<p class="muted" style="margin:0">' + (up ? 'Contul îți dă propria flotă, separată de a celorlalți utilizatori. O poți deschide de pe orice calculator, cu același email și aceeași parolă.' : 'Datele flotei sunt salvate online. Intră cu emailul și parola ta.') + '</p>' +
       (note ? '<div class="gate-note" role="status">' + E(note) + '</div>' : '') +
       '<form data-form="' + (up ? 'g-signup' : 'g-login') + '" novalidate class="stack" style="gap:12px">' +
-      F.field.input('email', 'Email', '', { type: 'email', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+      emailField() +
       F.field.input('password', 'Parola', '', { type: 'password', attrs: 'autocomplete="' + (up ? 'new-password' : 'current-password') + '"', hint: up ? 'Cel puțin 6 caractere.' : '' }) +
       (up ? F.field.input('password2', 'Repetă parola', '', { type: 'password', attrs: 'autocomplete="new-password"' }) : '') +
       '<div class="err" role="alert"></div><button class="btn primary" type="submit">' + (up ? 'Creează cont' : 'Intră') + '</button></form>' +
-      '<p class="gate-alt">' + (up ? 'Ai deja cont? <button type="button" class="linkbtn" data-act="g-mode" data-m="login">Intră în cont</button>' : 'Nu ai cont? <button type="button" class="linkbtn" data-act="g-mode" data-m="signup">Creează unul</button>') + '</p>' +
+      (up ? '' : '<p class="gate-alt">' + link('forgot', 'Ai uitat parola?') + '</p>') +
+      '<p class="gate-alt">' + (up ? 'Ai deja cont? ' + link('login', 'Intră în cont') : 'Nu ai cont? ' + link('signup', 'Creează unul')) + '</p>' +
       (C.config() && !C.config().fixed ? '<p class="gate-fine">Bază de date: ' + E(host()) + ' <button type="button" class="linkbtn" data-act="g-reconfig">schimbă</button></p>' : '') + '</div>';
+  }
+
+  function forgotHtml() {
+    return '<div class="gate-card">' + brand + '<h1>Ai uitat parola?</h1><p class="muted" style="margin:0">Scrie emailul contului. Îți trimitem un cod cu care alegi altă parolă.</p>' +
+      '<form data-form="g-forgot" novalidate class="stack" style="gap:12px">' + emailField() + '<div class="err" role="alert"></div><button class="btn primary" type="submit">Trimite codul</button></form>' +
+      '<p class="gate-alt">Ai deja un cod? <button type="button" class="linkbtn" data-act="g-have">Scrie-l aici</button></p><p class="gate-alt">' + link('login', 'Înapoi la conectare') + '</p></div>';
+  }
+  function codeHtml() {
+    return '<div class="gate-card">' + brand + '<h1>Alege o parolă nouă</h1><p class="muted" style="margin:0">' +
+      (G.coded ? 'Codul este bun. Mai trebuie doar parola nouă pentru <b>' + E(G.email) + '</b>.' : 'Dacă <b>' + E(G.email) + '</b> are un cont aici, codul ajunge pe email în câteva minute. Uită-te și în Spam.') + '</p>' +
+      '<form data-form="g-reset" novalidate class="stack" style="gap:12px">' + whose(G.email) +
+      (G.coded ? '' : F.field.input('code', 'Codul din email', '', { attrs: 'inputmode="numeric" autocomplete="one-time-code"' })) + newPw() +
+      '<div class="err" role="alert"></div><button class="btn primary" type="submit">Schimbă parola</button></form>' +
+      (G.coded ? '' : '<p class="gate-alt">Nu a venit? ' + link('forgot', 'Cere alt cod') + '</p>') + '<p class="gate-alt">' + link('login', 'Înapoi la conectare') + '</p></div>';
   }
 
   function pendingHtml(s) {
@@ -2547,14 +2581,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (C.config() && !C.config().fixed ? '<button type="button" class="linkbtn" data-act="g-reconfig">Schimbă proiectul</button>' : '') + '</div></div>';
   }
 
-  G.html = s => s.gate === 'setup' ? setupHtml() : s.gate === 'login' ? loginHtml(s) : s.gate === 'pending' ? pendingHtml(s) : s.gate === 'error' ? errorHtml(s)
+  G.html = s => s.gate === 'setup' ? setupHtml() : s.gate === 'login' ? (G.mode === 'forgot' ? forgotHtml() : G.mode === 'code' ? codeHtml() : loginHtml(s)) : s.gate === 'pending' ? pendingHtml(s) : s.gate === 'error' ? errorHtml(s)
     : '<div class="gate-card">' + brand + '<p class="muted" style="margin:0" role="status">Se conectează…</p></div>';
 
   const keyOf = s => [s.gate, G.mode, G.msg, s.gateMsg, s.gateErr && s.gateErr.code, s.user && s.user.email].join('|');
   G.build = function () {
     const s = st(), el = $('gate');
     G.key = keyOf(s); el.innerHTML = G.html(s);
-    const first = el.querySelector('input'); if (first) first.focus();
+    const first = el.querySelector('input:not([hidden])'); if (first) first.focus();
   };
   G.render = () => { G.key = ''; if (st().gate) G.build(); };
 
@@ -2562,7 +2596,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   G.sync = function () {
     const s = st(), el = $('gate'), on = s.mode === 'cloud' && !!s.gate;
     document.body.classList.toggle('gated', on); el.hidden = !on;
-    if (!on) { G.key = ''; return false; }
+    if (!on) { // the form, with the password typed in it, does not stay in the page; the next sign-in starts from the first screen
+      el.textContent = ''; G.key = G.msg = G.email = ''; G.mode = 'login'; G.coded = false; return false;
+    }
     if (keyOf(s) !== G.key) { if (F.dlg.el().open) F.dlg.close(); G.build(); } // an open dialog would otherwise stay on top of the sign-in screen
     return true;
   };
@@ -2592,16 +2628,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   };
   F.submit['g-login'] = async f => {
     const email = val(f, 'email').toLowerCase(), pw = f.elements.password.value;
-    if (!/^\S+@\S+\.\S+$/.test(email)) return fail(f, 'Scrie adresa de email.', 'email');
+    if (!MAIL.test(email)) return fail(f, 'Scrie adresa de email.', 'email');
     if (!pw) return fail(f, 'Scrie parola.', 'password');
     fail(f, ''); busy(f, true);
     try { await C.login(email, pw); } catch (e) { busy(f, false); fail(f, authMsg(C.norm(e))); }
   };
+  // A new password typed twice: says what is wrong with it, or returns true.
+  const pwOk = f => (f.elements.password.value.length < 6 ? fail(f, 'Parola trebuie să aibă cel puțin 6 caractere.', 'password')
+    : f.elements.password.value !== f.elements.password2.value ? fail(f, 'Cele două parole nu sunt la fel.', 'password2') : true);
   F.submit['g-signup'] = async f => {
     const email = val(f, 'email').toLowerCase(), pw = f.elements.password.value;
-    if (!/^\S+@\S+\.\S+$/.test(email)) return fail(f, 'Scrie adresa de email.', 'email');
-    if (pw.length < 6) return fail(f, 'Parola trebuie să aibă cel puțin 6 caractere.', 'password');
-    if (pw !== f.elements.password2.value) return fail(f, 'Cele două parole nu sunt la fel.', 'password2');
+    if (!MAIL.test(email)) return fail(f, 'Scrie adresa de email.', 'email');
+    if (!pwOk(f)) return;
     fail(f, ''); busy(f, true, 'Se creează…');
     try {
       const r = await C.signup(email, pw);
@@ -2609,7 +2647,54 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } catch (e) { busy(f, false); fail(f, authMsg(C.norm(e))); }
   };
 
-  F.act['g-mode'] = d => { G.mode = d.m === 'signup' ? 'signup' : 'login'; G.msg = ''; G.render(); };
+  // A forgotten password: a code by e-mail, then the code together with the new password.
+  F.submit['g-forgot'] = async f => {
+    const email = val(f, 'email').toLowerCase();
+    if (!MAIL.test(email)) return fail(f, 'Scrie adresa de email.', 'email');
+    fail(f, ''); busy(f, true, 'Se trimite…');
+    try { await C.sendCode(email); } catch (e) {
+      const n = C.norm(e), unsent = n.status >= 500 || n.code === 'email_address_not_authorized'; // a wrong e-mail sender in the project, or none yet
+      busy(f, false); return fail(f, unsent ? 'Emailul nu a putut fi trimis. Cere administratorului aplicației să configureze trimiterea emailurilor în Supabase.' : authMsg(n));
+    }
+    G.email = email; G.mode = 'code'; G.render();
+  };
+  F.submit['g-reset'] = async f => {
+    const code = val(f, 'code').replace(/\s/g, ''), pw = f.elements.password.value;
+    if (!G.coded && !/^\d{6,}$/.test(code)) return fail(f, 'Scrie codul din email.', 'code');
+    if (!pwOk(f)) return;
+    fail(f, ''); busy(f, true, 'Se schimbă…');
+    try {
+      if (!G.coded) { await C.useCode(G.email, code); G.coded = true; }
+      await C.resetPassword(pw);
+    } catch (e) {
+      const msg = authMsg(C.norm(e)); if (!G.coded) { busy(f, false); return fail(f, msg, 'code'); }
+      G.render(); return fail(document.querySelector('#gate form'), msg, 'password'); // the code is used up, so only another password is asked for
+    }
+    G.mode = 'login'; G.coded = false; await C.resume(); F.toast('Parola a fost schimbată.');
+  };
+  const typed = () => { const e = document.querySelector('#gate [name=email]'); return e ? e.value.trim().toLowerCase() : ''; };
+  F.act['g-have'] = () => { const email = typed(); if (!MAIL.test(email)) { fail(document.querySelector('#gate form'), 'Scrie adresa de email.', 'email'); return; } G.email = email; G.mode = 'code'; G.render(); };
+  F.act['g-mode'] = async d => {
+    const email = typed(); if (G.coded) { G.coded = false; await C.signOut(); } // the code opened the account; without a new password it does not stay open
+    G.email = email; G.mode = d.m === 'signup' || d.m === 'forgot' ? d.m : 'login'; G.msg = ''; G.render();
+  };
+
+  // A new password while signed in.
+  F.act['pw-edit'] = () => F.dlg.open('Schimbă parola', whose(st().user.email) +
+    F.field.input('old', 'Parola actuală', '', { type: 'password', attrs: 'autocomplete="current-password"', hint: 'Nu o mai știi? Ieși din cont și apasă „Ai uitat parola?”.' }) + newPw() +
+    '<p class="muted" style="margin:0">Celelalte dispozitive sunt scoase din cont în cel mult o oră. Acolo intri din nou, cu parola nouă.</p>' + F.form.errBox, F.btns('Schimbă parola'), 'pw');
+  F.submit.pw = async f => {
+    const old = f.elements.old.value; if (!old) return fail(f, 'Scrie parola actuală.', 'old');
+    if (!pwOk(f)) return;
+    fail(f, ''); busy(f, true, 'Se schimbă…');
+    try { await C.changePassword(old, f.elements.password.value); } catch (e) {
+      const n = C.norm(e), wrong = n.code === 'invalid_credentials'; busy(f, false);
+      return fail(f, wrong ? 'Parola actuală nu este bună.' : authMsg(n), wrong ? 'old' : 'password');
+    }
+    if (f.isConnected) F.dlg.close(); // unless another window was opened meanwhile
+    F.toast('Parola a fost schimbată.');
+  };
+
   F.act['g-local'] = () => { C.setPref('local'); location.reload(); };
   F.act['g-retry'] = () => C.start();
   F.act['g-check'] = () => C.resume();
@@ -2707,7 +2792,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (s.mode !== 'cloud' || !s.user) return '';
     const c = C.config();
     return '<section class="card"><div class="card-h"><h2>Cont online</h2></div><p class="muted" style="margin-top:0">Ești conectat ca <b>' + E(s.user.email) + '</b> (' + (s.role === 'admin' ? 'administrator' : 'membru') + '). Datele sunt în baza de date online <span class="nowrap">' + E(host()) + '</span>. În aplicație le vezi doar tu, de pe orice calculator unde intri în acest cont.</p><div class="toolbar">' +
-      '<button class="btn" data-act="cloud-signout">Ieși din cont</button>' +
+      '<button class="btn" data-act="cloud-signout">Ieși din cont</button><button class="btn" data-act="pw-edit">Schimbă parola</button>' +
       (s.role === 'admin' ? '<button class="btn" data-act="goto-users">Utilizatori</button>' : '') +
       (c && !c.fixed ? '<button class="btn" data-act="cloud-reconfig">Schimbă baza de date</button>' : '') + '</div></section>' + mailCard(s);
   };
