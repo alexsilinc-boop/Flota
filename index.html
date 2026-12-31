@@ -27,7 +27,8 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<!-- the fonts arrive in the background (media changes once they are here), so a slow Google never keeps the page blank -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Mentenanță flotă. A side rail (a bottom bar on phones) and one column of work, without boxes: space and thin lines keep things apart.
    The number plate is the only loud element. Colour appears only where something has to be done, always together with an icon and words. */
@@ -368,7 +369,8 @@ body.gated .app { display: none; }
   };
   F.saneDate = s => /^(19|20|21)\d\d-\d\d-\d\d$/.test(s); // catches years typed as 26 instead of 2026
   F.diff = (a, b) => Math.round((F.parse(b) - F.parse(a)) / 86400000);
-  F.fmtDate = s => { if (!s) return '—'; const p = s.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; };
+  F.isDate = s => /^\d{4}-\d\d-\d\d$/.test(s);
+  F.fmtDate = s => { if (!F.isDate(s)) return '—'; const p = s.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }; // goes into the page as it is, so only a real date may pass
   const MONTHS = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   F.monthLabel = k => MONTHS[Number(k.slice(5, 7)) - 1] + ' ' + k.slice(2, 4);
   F.monthKeys = (endIso, count) => {
@@ -392,6 +394,7 @@ body.gated .app { display: none; }
   F.money = n => F.num(n) + ' lei';
   F.km = n => F.num(n) + ' km';
   F.pl = (n, one, many) => {
+    n = Number(n) || 0; // also goes into the page as it is
     if (n === 1) return '1 ' + one;
     const m = n % 100;
     return n + (n === 0 || (m >= 1 && m < 20) ? ' ' : ' de ') + many;
@@ -460,6 +463,20 @@ body.gated .app { display: none; }
   F.COLLS = ['vehicles', 'drivers', 'plans', 'orders', 'docs'];
   F.toServer = coll => (coll === 'drivers' ? 'docs' : coll);
   F.fromServer = (coll, data) => (coll === 'docs' && data && data.kind === 'driver' ? 'drivers' : coll);
+
+  // Lists sorted by a key, made once per list: F.index(plans, 'vid', p => [p.vid]).get(id). A list that is changed in place has to be
+  // announced with F.touch (store.js does); a new list starts from nothing. What F.only returns is shared, so it is never changed.
+  const kept = new WeakMap();
+  F.touch = list => { kept.delete(list); };
+  F.index = (list, name, keys) => {
+    let m = kept.get(list); if (!m || m.n !== list.length) kept.set(list, m = { n: list.length, by: {} });
+    if (m.by[name]) return m.by[name];
+    const ix = m.by[name] = new Map();
+    list.forEach(x => new Set(keys(x)).forEach(k => { const a = ix.get(k); if (a) a.push(x); else ix.set(k, [x]); }));
+    return ix;
+  };
+  const NONE = Object.freeze([]);
+  F.only = (list, field, value) => F.index(list, field, x => [x[field]]).get(value) || NONE;
 
   F.TYPES = ['Cap tractor', 'Camion rigid', 'Semiremorcă', 'Remorcă', 'Autoutilitară', 'Autoturism', 'Camion cu macara'];
   F.motorized = v => v.type !== 'Semiremorcă' && v.type !== 'Remorcă';
@@ -575,11 +592,17 @@ body.gated .app { display: none; }
     return hit ? hit.cat : 'Altele';
   };
 
-  const sorted = v => (v.kmLog || []).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  const logs = new WeakMap(); // odometer log -> the same in order of date, and the average worked out from it
+  const logOf = v => {
+    const l = v.kmLog || NONE; let c = logs.get(l);
+    if (!c || c.n !== l.length) logs.set(l, c = { n: l.length, list: l.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)), perDay: null });
+    return c;
+  };
+  const sorted = v => logOf(v).list;
 
   // Average kilometres per day, from the recent odometer log (0 when unknown).
-  F.kmPerDay = v => {
-    const log = sorted(v);
+  F.kmPerDay = v => { const c = logOf(v); if (c.perDay == null) c.perDay = perDay(c.list); return c.perDay; };
+  const perDay = log => {
     if (log.length < 2) return 0;
     const last = log[log.length - 1];
     const from = F.addDays(last.d, -120);
@@ -638,7 +661,7 @@ body.gated .app { display: none; }
   F.nameKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   F.splitNames = s => String(s || '').split(/[,;\/&+\n]|\s(?:și|şi|si)\s/i).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
   F.swapName = (text, from, to) => F.splitNames(text).map(n => (F.nameKey(n) === F.nameKey(from) ? to : n)).filter(Boolean).join(', ');
-  F.vehiclesOf = (d, S) => { const k = F.nameKey(d.name); return S.vehicles.filter(v => v.driver && F.splitNames(v.driver).some(n => F.nameKey(n) === k)); };
+  F.vehiclesOf = (d, S) => { const k = F.nameKey(d.name); return (F.index(S.vehicles, 'driver', v => F.splitNames(v.driver).map(F.nameKey)).get(k) || NONE).slice(); };
   // Names written on vehicles that have no driver record yet.
   F.unlisted = S => {
     const have = {}, out = {};
@@ -655,12 +678,11 @@ body.gated .app { display: none; }
     const list = [F.ID_CARD].concat(t.length && t.every(x => x === 'Autoturism') ? [T[0], T[5]] : T.slice(0, 6));
     return t.indexOf('Camion cu macara') >= 0 ? list.concat('Autorizație macaragiu (ISCIR)') : list;
   };
-  F.missingDocs = (d, S) => F.stdDocs(d, S).filter(t => !S.docs.some(x => x.did === d.id && x.type === t));
+  F.missingDocs = (d, S) => F.stdDocs(d, S).filter(t => !F.only(S.docs, 'did', d.id).some(x => x.type === t));
   // A driver's documents summed up: how many, how many expired or expiring soon, and the date that comes first.
   F.driverHealth = (d, S, today) => {
     const h = { n: 0, over: 0, soon: 0, first: null };
-    S.docs.forEach(x => {
-      if (x.did !== d.id) return;
+    F.only(S.docs, 'did', d.id).forEach(x => {
       const s = F.docInfo(x, S.settings, today).status; h.n++;
       if (s === 'over') h.over++; else if (s === 'soon') h.soon++;
       if (x.expiry && (!h.first || x.expiry < h.first.expiry)) h.first = x;
@@ -687,14 +709,14 @@ body.gated .app { display: none; }
   };
   F.health = (v, S, today) => {
     let over = 0, soon = 0;
-    S.plans.forEach(p => { if (p.vid === v.id) { const s = F.planInfo(p, v, S.settings, today).status; if (s === 'over') over++; else if (s === 'soon') soon++; } });
-    S.docs.forEach(d => { if (d.vid === v.id) { const s = F.docInfo(d, S.settings, today).status; if (s === 'over') over++; else if (s === 'soon') soon++; } });
+    F.only(S.plans, 'vid', v.id).forEach(p => { const s = F.planInfo(p, v, S.settings, today).status; if (s === 'over') over++; else if (s === 'soon') soon++; });
+    F.only(S.docs, 'vid', v.id).forEach(d => { const s = F.docInfo(d, S.settings, today).status; if (s === 'over') over++; else if (s === 'soon') soon++; });
     return { over: over, soon: soon };
   };
 
   F.orderCost = o => (Number(o.parts) || 0) + (Number(o.labor) || 0);
   F.vstats = (v, orders, from, to) => {
-    const os = orders.filter(o => o.vid === v.id && o.status === 'finalizata' && o.date >= from && o.date <= to);
+    const os = F.only(orders, 'vid', v.id).filter(o => o.status === 'finalizata' && o.date >= from && o.date <= to);
     const sum = k => os.reduce((a, o) => a + (Number(o[k]) || 0), 0);
     const parts = sum('parts'), labor = sum('labor'), total = parts + labor;
     const k0 = F.kmAt(v, from), k1 = F.kmAt(v, to);
@@ -863,7 +885,7 @@ body.gated .app { display: none; }
 </script>
 <script>
 /* Generated by make-sql.py from supabase/setup.sql and google/memento.gs: do not edit. */
-(function (F) { F.SQL = "-- =====================================================================================\n--  Mentenanță flotă: pregătirea bazei de date online (Supabase)\n--\n--  Cum se rulează: în proiectul tău Supabase deschide „SQL Editor\", creează o interogare\n--  nouă, lipește TOT acest text și apasă „Run\". Merge și pe un proiect nou, și pe unul\n--  la care ai rulat deja o versiune mai veche a scriptului (datele existente se păstrează);\n--  dacă îl rulezi încă o dată, nu strică nimic.\n--\n--  Ce face:\n--   1. creează tabelul „records\" (vehicule, taskuri, intervenții, documente, setări), în\n--      care fiecare rând aparține unui singur cont;\n--   2. creează tabelul „members\" (conturile din aplicație și rolul lor);\n--   3. pornește protecția pe rânduri (RLS): fiecare cont citește și scrie DOAR rândurile\n--      lui, deci fiecare are propria flotă, chiar dacă toți folosesc același proiect.\n--      Fără cont nu se poate citi și nu se poate scrie nimic, nici dacă cineva află\n--      adresa proiectului și cheia publică;\n--   4. primul cont creat devine administrator (poate bloca sau debloca alte conturi din\n--      ecranul „Utilizatori\", dar nu vede datele lor); restul sunt membri de la început;\n--   5. dacă ai rulat o versiune veche (flotă comună), datele existente trec la contul\n--      administratorului;\n--   6. pregătește un spațiu privat pentru pozele documentelor, cu un folder pentru fiecare\n--      cont;\n--   7. pregătește mementourile pe email: calculează ce documente expiră în 30 și în 15 zile.\n--      Emailurile le trimite un script Google, pornit din aplicație (Setări → Memento pe email).\n--\n--  La final trebuie să vezi un rând cu „Gata\". Dacă la „spatiu_poze\" scrie „NU\", restul\n--  aplicației merge, dar pozele nu; mesajul de acolo spune de ce.\n--\n--  Dacă rămâi fără administrator (de exemplu ai șters contul lui), redă rolul de aici:\n--     update public.members set role = 'admin' where email = 'adresa-ta@exemplu.ro';\n-- =====================================================================================\n\n\n-- 1. Înregistrările aplicației: câte un rând pentru fiecare vehicul, task, intervenție etc.,\n--    fiecare al unui cont (coloana „owner\").\ncreate table if not exists public.records (\n  owner      uuid        not null default auth.uid() references auth.users (id) on delete cascade,\n  coll       text        not null,\n  id         text        not null,\n  data       jsonb       not null default '{}'::jsonb,\n  updated_at timestamptz not null default now(),\n  constraint records_pkey   primary key (owner, coll, id),\n  constraint records_coll_ok check (coll in ('vehicles', 'plans', 'orders', 'docs', 'settings')),\n  constraint records_id_ok   check (id ~ '^[A-Za-z0-9-]{1,64}$')\n);\n\ncreate or replace function public.touch_updated_at() returns trigger\nlanguage plpgsql as $$\nbegin\n  new.updated_at := now();\n  return new;\nend\n$$;\n\ncreate or replace trigger records_touch\n  before insert or update on public.records\n  for each row execute function public.touch_updated_at();\n\n\n-- 2. Conturile aplicației. „member\" își lucrează propria flotă, „admin\" la fel și mai poate\n--    bloca/debloca conturi, iar „pending\" înseamnă cont blocat: nu mai poate citi sau scrie.\ncreate table if not exists public.members (\n  user_id    uuid        primary key references auth.users (id) on delete cascade,\n  email      text        not null default '',\n  role       text        not null default 'pending',\n  created_at timestamptz not null default now(),\n  constraint members_role_ok check (role in ('pending', 'member', 'admin'))\n);\n\ncreate or replace function public.is_member() returns boolean\nlanguage sql stable security definer set search_path = public as $$\n  select coalesce((select m.role in ('member', 'admin') from public.members m where m.user_id = auth.uid()), false)\n$$;\n\ncreate or replace function public.is_admin() returns boolean\nlanguage sql stable security definer set search_path = public as $$\n  select coalesce((select m.role = 'admin' from public.members m where m.user_id = auth.uid()), false)\n$$;\n\nrevoke all on function public.is_member() from public, anon;\nrevoke all on function public.is_admin()  from public, anon;\ngrant execute on function public.is_member() to authenticated;\ngrant execute on function public.is_admin()  to authenticated;\n\n\n-- 3. La fiecare cont nou: primul din tot proiectul devine administrator, restul sunt membri.\ncreate or replace function public.flota_new_user() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  insert into public.members (user_id, email, role)\n  values (new.id, coalesce(new.email, ''),\n          case when exists (select 1 from public.members) then 'member' else 'admin' end)\n  on conflict (user_id) do nothing;\n  return new;\nend\n$$;\n\nrevoke all on function public.flota_new_user() from public, anon, authenticated;\n\ncreate or replace trigger flota_on_new_user\n  after insert on auth.users\n  for each row execute function public.flota_new_user();\n\n-- Conturi create înainte de acest script (de exemplu din panoul Supabase): cel mai vechi\n-- devine administrator, restul membri.\ninsert into public.members (user_id, email, role)\nselect u.id, coalesce(u.email, ''),\n       case when not exists (select 1 from public.members)\n             and u.id = (select f.id from auth.users f order by f.created_at, f.id limit 1)\n            then 'admin' else 'member' end\nfrom auth.users u\non conflict (user_id) do nothing;\n\n\n-- Trecerea de la o versiune veche (flotă comună): rândurile fără proprietar merg la\n-- administrator, iar cheia primară include proprietarul. Pe o bază nouă nu face nimic.\nalter table public.records\n  add column if not exists owner uuid default auth.uid() references auth.users (id) on delete cascade;\n\ndo $$\ndeclare adm uuid;\nbegin\n  if exists (select 1 from public.records where owner is null) then\n    select m.user_id into adm from public.members m where m.role = 'admin' order by m.created_at, m.user_id limit 1;\n    if adm is null then\n      raise exception 'Există date vechi, dar niciun cont de administrator. Dă unui cont rolul de administrator (update public.members set role = ''admin'' where email = ''adresa-ta@exemplu.ro'';) și rulează din nou scriptul.';\n    end if;\n    update public.records set owner = adm where owner is null;\n  end if;\n\n  alter table public.records alter column owner set not null;\n\n  if not exists (\n    select 1 from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)\n    where c.conrelid = 'public.records'::regclass and c.contype = 'p' and a.attname = 'owner'\n  ) then\n    alter table public.records drop constraint records_pkey;\n    alter table public.records add constraint records_pkey primary key (owner, coll, id);\n  end if;\nend\n$$;\n\n\n-- 4. Reguli de acces pe rânduri (RLS)\nalter table public.records enable row level security;\nalter table public.members enable row level security;\n\ndo $$\nbegin\n  -- Politica veche (flotă comună) dispare; fiecare cont vede doar rândurile lui.\n  drop policy if exists records_membri on public.records;\n\n  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'records' and policyname = 'records_proprietar') then\n    create policy records_proprietar on public.records\n      for all to authenticated\n      using (owner = auth.uid() and public.is_member())\n      with check (owner = auth.uid() and public.is_member());\n  end if;\n\n  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'members' and policyname = 'members_citire') then\n    create policy members_citire on public.members\n      for select to authenticated\n      using (user_id = auth.uid() or public.is_admin());\n  end if;\n\n  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'members' and policyname = 'members_rol') then\n    create policy members_rol on public.members\n      for update to authenticated\n      using (public.is_admin() and user_id \u003c> auth.uid())\n      with check (public.is_admin() and user_id \u003c> auth.uid());\n  end if;\nend\n$$;\n\n-- Drepturile tabelelor: vizitatorii fără cont (anon) nu au acces deloc; un administrator\n-- poate schimba doar coloana „role\" a altor conturi.\nrevoke all on public.records from anon, authenticated;\nrevoke all on public.members from anon, authenticated;\ngrant select, insert, update, delete on public.records to authenticated;\ngrant select on public.members to authenticated;\ngrant update (role) on public.members to authenticated;\ngrant usage on schema public to anon, authenticated;\n\n\n\n-- 5. Pozele documentelor: un spațiu privat, în care fiecare cont are folderul lui\n--    (\u003ccont>/\u003cdocument>/\u003cfișier>). Un cont vede, adaugă și șterge doar ce e în folderul lui, în\n--    limita a 200 MB, ca un singur cont să nu ocupe tot spațiul gratuit al proiectului (1 GB).\ncreate or replace function public.flota_poze_loc() returns boolean\nlanguage plpgsql stable security definer set search_path = '' as $$\ndeclare fisiere bigint; octeti bigint;\nbegin\n  select count(*), coalesce(sum((o.metadata->>'size')::bigint), 0) into fisiere, octeti\n  from storage.objects o\n  where o.bucket_id = 'flota-documente' and o.name like auth.uid()::text || '/%';\n  return fisiere \u003c 2000 and octeti \u003c 200 * 1024 * 1024;\nexception when others then\n  return true; -- limita e doar o plasă de siguranță: dacă nu se poate calcula, pozele merg mai departe\nend\n$$;\nrevoke all on function public.flota_poze_loc() from public, anon;\ngrant execute on function public.flota_poze_loc() to authenticated;\n\ndo $$\nbegin\n  perform set_config('flota.poze', '', false);\n\n  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\n  values ('flota-documente', 'flota-documente', false, 5 * 1024 * 1024, array['image/jpeg', 'application/pdf'])\n  on conflict (id) do update\n    set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;\n\n  drop policy if exists flota_poze_citire   on storage.objects;\n  drop policy if exists flota_poze_adaugare on storage.objects;\n  drop policy if exists flota_poze_stergere on storage.objects;\n\n  create policy flota_poze_citire on storage.objects\n    for select to authenticated\n    using (bucket_id = 'flota-documente' and (storage.foldername(name))[1] = (select auth.uid())::text and public.is_member());\n\n  create policy flota_poze_adaugare on storage.objects\n    for insert to authenticated\n    with check (bucket_id = 'flota-documente' and (storage.foldername(name))[1] = (select auth.uid())::text and public.is_member() and public.flota_poze_loc());\n\n  create policy flota_poze_stergere on storage.objects\n    for delete to authenticated\n    using (bucket_id = 'flota-documente' and (storage.foldername(name))[1] = (select auth.uid())::text and public.is_member());\nexception when others then\n  perform set_config('flota.poze', sqlerrm, false); -- restul scriptului merge mai departe; motivul apare în rezultat\nend\n$$;\n\n\n-- 6. Mementouri pe email, cu 30 și cu 15 zile înainte să expire un document. Aici se calculează ce\n--    trebuie trimis și se ține minte ce s-a trimis; emailurile pleacă dintr-un script Google al\n--    administratorului, care se legitimează cu codul („token\") de mai jos. Cu acel cod se pot citi\n--    documentele care expiră, deci nu se dă nimănui. Un cod nou:\n--       update public.reminder_state set token = default where id = 1;\ncreate table if not exists public.reminder_state (\n  id       int         primary key default 1,\n  token    text        not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),\n  last_run timestamptz,\n  constraint reminder_state_one check (id = 1)\n);\ninsert into public.reminder_state (id) values (1) on conflict (id) do nothing;\n\ncreate table if not exists public.reminder_sent (\n  owner   uuid        not null references auth.users (id) on delete cascade,\n  doc_id  text        not null,\n  expiry  date        not null,\n  step    int         not null,\n  sent_at timestamptz not null default now(),\n  constraint reminder_sent_pkey primary key (owner, doc_id, expiry, step)\n);\n\nalter table public.reminder_state enable row level security; -- fără reguli: se ajunge la ele doar prin funcțiile de mai jos\nalter table public.reminder_sent  enable row level security;\nrevoke all on public.reminder_state from anon, authenticated;\nrevoke all on public.reminder_sent  from anon, authenticated;\n\n-- O dată scrisă greșit într-un document nu trebuie să oprească mementourile tuturor.\ncreate or replace function public.flota_data(t text) returns date\nlanguage plpgsql immutable set search_path = '' as $$\nbegin\n  if t is null or t !~ '^\\d{4}-\\d{2}-\\d{2}$' then return null; end if;\n  return t::date;\nexception when others then\n  return null;\nend\n$$;\nrevoke all on function public.flota_data(text) from public, anon, authenticated;\n\n-- Ce trebuie trimis azi, pe conturi. Un document intră o dată la 30 și o dată la 15 zile; dacă o zi a fost\n-- sărită (proiect oprit, script oprit), intră la următoarea verificare. După reînnoire, data nouă se\n-- urmărește de la capăt. Nu intră: exemplele, șoferii inactivi, conturile blocate și cele care au oprit mesajele.\ncreate or replace function public.reminders_due(p_token text) returns jsonb\nlanguage plpgsql volatile security definer set search_path = '' as $$\ndeclare azi date := (now() at time zone 'Europe/Bucharest')::date; oameni jsonb;\nbegin\n  if not exists (select 1 from public.reminder_state s where s.token = p_token) then\n    raise exception 'cod necunoscut' using errcode = '42501';\n  end if;\n  update public.reminder_state set last_run = now() where id = 1;\n  delete from public.reminder_sent where expiry \u003c azi - 90;\n\n  with docs as (\n    select r.owner, r.id, r.data, public.flota_data(r.data->>'expiry') as expiry\n    from public.records r\n    where r.coll = 'docs' and coalesce(r.data->>'kind', '') \u003c> 'driver' and coalesce(r.data->>'demo', '') \u003c> 'true'\n  ), due as (\n    select d.owner, d.id, d.data, d.expiry, d.expiry - azi as zile, case when d.expiry - azi \u003c= 15 then 15 else 30 end as step\n    from docs d\n    where d.expiry between azi and azi + 30\n  ), items as (\n    select e.owner, e.id, e.expiry, e.zile, e.step, coalesce(e.data->>'type', '') as type,\n           coalesce(v.data->>'plate', s.data->>'name', '') as who\n    from due e\n    left join public.records v on v.owner = e.owner and v.coll = 'vehicles' and v.id = e.data->>'vid'\n    left join public.records s on s.owner = e.owner and s.coll = 'docs' and s.id = e.data->>'did'\n                              and s.data->>'kind' = 'driver' and coalesce(s.data->>'status', '') \u003c> 'inactiv'\n    where (v.id is not null or s.id is not null)\n      and not exists (select 1 from public.reminder_sent t\n                      where t.owner = e.owner and t.doc_id = e.id and t.expiry = e.expiry and t.step \u003c= e.step)\n  ), conturi as (\n    select m.user_id, u.email, m.role, m.created_at, coalesce(nullif(c.data->>'company', ''), 'Flota mea') as fleet\n    from public.members m\n    join auth.users u on u.id = m.user_id\n    left join public.records c on c.owner = m.user_id and c.coll = 'settings' and c.id = 'main'\n    where m.role in ('member', 'admin') and coalesce(u.email, '') \u003c> '' and coalesce(c.data->>'mail', '') \u003c> 'off'\n      and exists (select 1 from items i where i.owner = m.user_id)\n    order by (m.role = 'admin') desc, m.created_at, m.user_id\n    limit 90 -- Gmail trimite cel mult 100 de emailuri pe zi; restul conturilor intră a doua zi\n  )\n  select jsonb_agg(jsonb_build_object('email', c.email, 'fleet', c.fleet, 'items', (\n           select jsonb_agg(jsonb_build_object('owner', i.owner, 'id', i.id, 'type', i.type, 'who', i.who,\n                                               'expiry', i.expiry, 'left', i.zile, 'step', i.step) order by i.expiry, i.type, i.who)\n           from items i where i.owner = c.user_id\n         )) order by (c.role = 'admin') desc, c.created_at, c.user_id)\n  into oameni from conturi c;\n\n  return jsonb_build_object(\n    'admin', (select u.email from public.members m join auth.users u on u.id = m.user_id where m.role = 'admin' order by m.created_at, m.user_id limit 1),\n    'people', coalesce(oameni, '[]'::jsonb));\nend\n$$;\n\n-- Scriptul confirmă aici, după fiecare email plecat, ca același memento să nu se trimită de două ori.\ncreate or replace function public.reminders_sent(p_token text, p_items jsonb) returns integer\nlanguage plpgsql volatile security definer set search_path = '' as $$\ndeclare n integer;\nbegin\n  if not exists (select 1 from public.reminder_state s where s.token = p_token) then\n    raise exception 'cod necunoscut' using errcode = '42501';\n  end if;\n  insert into public.reminder_sent (owner, doc_id, expiry, step)\n  select (x->>'owner')::uuid, x->>'id', (x->>'expiry')::date, (x->>'step')::int from jsonb_array_elements(p_items) x\n  on conflict on constraint reminder_sent_pkey do nothing;\n  get diagnostics n = row_count;\n  return n;\nend\n$$;\n\nrevoke all on function public.reminders_due(text)         from public, anon, authenticated;\nrevoke all on function public.reminders_sent(text, jsonb) from public, anon, authenticated;\ngrant execute on function public.reminders_due(text)         to anon;\ngrant execute on function public.reminders_sent(text, jsonb) to anon;\n\n\n-- 7. Ce știe baza de date să facă, pentru aplicație: versiunea scriptului, dacă pozele sunt pregătite, când au\n--    rulat mementourile. Codul scriptului de email îl vede doar administratorul principal (primul), pentru că\n--    prin el se ajunge la documentele care expiră din toate conturile.\ncreate or replace function public.flota_status() returns jsonb\nlanguage plpgsql stable security definer set search_path = '' as $$\ndeclare s public.reminder_state; poze boolean := false;\nbegin\n  select * into s from public.reminder_state where id = 1;\n  begin\n    poze := exists (select 1 from storage.buckets b where b.id = 'flota-documente')\n        and (select count(*) = 3 from pg_catalog.pg_policies p where p.schemaname = 'storage' and p.tablename = 'objects'\n             and p.policyname in ('flota_poze_citire', 'flota_poze_adaugare', 'flota_poze_stergere'));\n  exception when others then poze := false;\n  end;\n  return jsonb_build_object('version', 3, 'photos', poze, 'mail_run', s.last_run,\n           'mail_mine', (select max(t.sent_at) from public.reminder_sent t where t.owner = auth.uid()))\n      || case when auth.uid() = (select m.user_id from public.members m where m.role = 'admin' order by m.created_at, m.user_id limit 1)\n              then jsonb_build_object('token', s.token) else '{}'::jsonb end;\nend\n$$;\nrevoke all on function public.flota_status() from public, anon;\ngrant execute on function public.flota_status() to authenticated;\n\n\n-- Spune API-ului să vadă imediat tabelele și funcțiile noi.\nnotify pgrst, 'reload schema';\n\n-- Rezultatul, ca să se vadă că a mers tot.\nselect 'Gata' as rezultat, 3 as versiune,\n       case when coalesce(current_setting('flota.poze', true), '') = '' then 'pregătit' else 'NU: ' || current_setting('flota.poze', true) end as spatiu_poze,\n       'pregătit; se pornește din aplicație: Setări → Memento pe email' as memento_email;\n";
+(function (F) { F.SQL = "-- =====================================================================================\n--  Mentenanță flotă: pregătirea bazei de date online (Supabase)\n--\n--  Cum se rulează: în proiectul tău Supabase deschide „SQL Editor\", creează o interogare\n--  nouă, lipește TOT acest text și apasă „Run\". Merge și pe un proiect nou, și pe unul\n--  la care ai rulat deja o versiune mai veche a scriptului (datele existente se păstrează);\n--  dacă îl rulezi încă o dată, nu strică nimic.\n--\n--  Ce face:\n--   1. creează tabelul „records\" (vehicule, taskuri, intervenții, documente, setări), în\n--      care fiecare rând aparține unui singur cont;\n--   2. creează tabelul „members\" (conturile din aplicație și rolul lor);\n--   3. pornește protecția pe rânduri (RLS): fiecare cont citește și scrie DOAR rândurile\n--      lui, deci fiecare are propria flotă, chiar dacă toți folosesc același proiect.\n--      Fără cont nu se poate citi și nu se poate scrie nimic, nici dacă cineva află\n--      adresa proiectului și cheia publică;\n--   4. primul cont creat devine administrator (poate bloca sau debloca alte conturi din\n--      ecranul „Utilizatori\", dar nu vede datele lor); restul sunt membri de la început;\n--   5. dacă ai rulat o versiune veche (flotă comună), datele existente trec la contul\n--      administratorului;\n--   6. pregătește un spațiu privat pentru pozele documentelor, cu un folder pentru fiecare\n--      cont;\n--   7. pregătește mementourile pe email: calculează ce documente expiră în 30 și în 15 zile.\n--      Emailurile le trimite un script Google, pornit din aplicație (Setări → Memento pe email).\n--\n--  La final trebuie să vezi un rând cu „Gata\". Dacă la „spatiu_poze\" scrie „NU\", restul\n--  aplicației merge, dar pozele nu; mesajul de acolo spune de ce.\n--\n--  Dacă rămâi fără administrator (de exemplu ai șters contul lui), redă rolul de aici:\n--     update public.members set role = 'admin' where email = 'adresa-ta@exemplu.ro';\n-- =====================================================================================\n\n\n-- 1. Înregistrările aplicației: câte un rând pentru fiecare vehicul, task, intervenție etc.,\n--    fiecare al unui cont (coloana „owner\").\ncreate table if not exists public.records (\n  owner      uuid        not null default auth.uid() references auth.users (id) on delete cascade,\n  coll       text        not null,\n  id         text        not null,\n  data       jsonb       not null default '{}'::jsonb,\n  updated_at timestamptz not null default now(),\n  constraint records_pkey   primary key (owner, coll, id),\n  constraint records_coll_ok check (coll in ('vehicles', 'plans', 'orders', 'docs', 'settings')),\n  constraint records_id_ok   check (id ~ '^[A-Za-z0-9-]{1,64}$')\n);\n\ncreate or replace function public.touch_updated_at() returns trigger\nlanguage plpgsql as $$\nbegin\n  new.updated_at := now();\n  return new;\nend\n$$;\n\ncreate or replace trigger records_touch\n  before insert or update on public.records\n  for each row execute function public.touch_updated_at();\n\n\n-- 2. Conturile aplicației. „member\" își lucrează propria flotă, „admin\" la fel și mai poate\n--    bloca/debloca conturi, iar „pending\" înseamnă cont blocat: nu mai poate citi sau scrie.\ncreate table if not exists public.members (\n  user_id    uuid        primary key references auth.users (id) on delete cascade,\n  email      text        not null default '',\n  role       text        not null default 'pending',\n  created_at timestamptz not null default now(),\n  constraint members_role_ok check (role in ('pending', 'member', 'admin'))\n);\n\ncreate or replace function public.is_member() returns boolean\nlanguage sql stable security definer set search_path = public as $$\n  select coalesce((select m.role in ('member', 'admin') from public.members m where m.user_id = auth.uid()), false)\n$$;\n\ncreate or replace function public.is_admin() returns boolean\nlanguage sql stable security definer set search_path = public as $$\n  select coalesce((select m.role = 'admin' from public.members m where m.user_id = auth.uid()), false)\n$$;\n\nrevoke all on function public.is_member() from public, anon;\nrevoke all on function public.is_admin()  from public, anon;\ngrant execute on function public.is_member() to authenticated;\ngrant execute on function public.is_admin()  to authenticated;\n\n\n-- 3. La fiecare cont nou: primul din tot proiectul devine administrator, restul sunt membri.\ncreate or replace function public.flota_new_user() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  insert into public.members (user_id, email, role)\n  values (new.id, coalesce(new.email, ''),\n          case when exists (select 1 from public.members) then 'member' else 'admin' end)\n  on conflict (user_id) do nothing;\n  return new;\nend\n$$;\n\nrevoke all on function public.flota_new_user() from public, anon, authenticated;\n\ncreate or replace trigger flota_on_new_user\n  after insert on auth.users\n  for each row execute function public.flota_new_user();\n\n-- Conturi create înainte de acest script (de exemplu din panoul Supabase): cel mai vechi\n-- devine administrator, restul membri.\ninsert into public.members (user_id, email, role)\nselect u.id, coalesce(u.email, ''),\n       case when not exists (select 1 from public.members)\n             and u.id = (select f.id from auth.users f order by f.created_at, f.id limit 1)\n            then 'admin' else 'member' end\nfrom auth.users u\non conflict (user_id) do nothing;\n\n\n-- Trecerea de la o versiune veche (flotă comună): rândurile fără proprietar merg la\n-- administrator, iar cheia primară include proprietarul. Pe o bază nouă nu face nimic.\nalter table public.records\n  add column if not exists owner uuid default auth.uid() references auth.users (id) on delete cascade;\n\ndo $$\ndeclare adm uuid;\nbegin\n  if exists (select 1 from public.records where owner is null) then\n    select m.user_id into adm from public.members m where m.role = 'admin' order by m.created_at, m.user_id limit 1;\n    if adm is null then\n      raise exception 'Există date vechi, dar niciun cont de administrator. Dă unui cont rolul de administrator (update public.members set role = ''admin'' where email = ''adresa-ta@exemplu.ro'';) și rulează din nou scriptul.';\n    end if;\n    update public.records set owner = adm where owner is null;\n  end if;\n\n  alter table public.records alter column owner set not null;\n\n  if not exists (\n    select 1 from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)\n    where c.conrelid = 'public.records'::regclass and c.contype = 'p' and a.attname = 'owner'\n  ) then\n    alter table public.records drop constraint records_pkey;\n    alter table public.records add constraint records_pkey primary key (owner, coll, id);\n  end if;\nend\n$$;\n\n\n-- 4. Reguli de acces pe rânduri (RLS)\nalter table public.records enable row level security;\nalter table public.members enable row level security;\n\ndo $$\nbegin\n  -- Politica veche (flotă comună) dispare; fiecare cont vede doar rândurile lui.\n  drop policy if exists records_membri on public.records;\n\n  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'records' and policyname = 'records_proprietar') then\n    create policy records_proprietar on public.records\n      for all to authenticated\n      using (owner = auth.uid() and public.is_member())\n      with check (owner = auth.uid() and public.is_member());\n  end if;\n\n  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'members' and policyname = 'members_citire') then\n    create policy members_citire on public.members\n      for select to authenticated\n      using (user_id = auth.uid() or public.is_admin());\n  end if;\n\n  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'members' and policyname = 'members_rol') then\n    create policy members_rol on public.members\n      for update to authenticated\n      using (public.is_admin() and user_id \u003c> auth.uid())\n      with check (public.is_admin() and user_id \u003c> auth.uid());\n  end if;\nend\n$$;\n\n-- Drepturile tabelelor: vizitatorii fără cont (anon) nu au acces deloc; un administrator\n-- poate schimba doar coloana „role\" a altor conturi.\nrevoke all on public.records from anon, authenticated;\nrevoke all on public.members from anon, authenticated;\ngrant select, insert, update, delete on public.records to authenticated;\ngrant select on public.members to authenticated;\ngrant update (role) on public.members to authenticated;\ngrant usage on schema public to anon, authenticated;\n\n\n\n-- 5. Pozele documentelor: un spațiu privat, în care fiecare cont are folderul lui\n--    (\u003ccont>/\u003cdocument>/\u003cfișier>). Un cont vede, adaugă și șterge doar ce e în folderul lui, în\n--    limita a 200 MB, ca un singur cont să nu ocupe tot spațiul gratuit al proiectului (1 GB).\ncreate or replace function public.flota_poze_loc() returns boolean\nlanguage plpgsql stable security definer set search_path = '' as $$\ndeclare fisiere bigint; octeti bigint;\nbegin\n  select count(*), coalesce(sum((o.metadata->>'size')::bigint), 0) into fisiere, octeti\n  from storage.objects o\n  where o.bucket_id = 'flota-documente' and o.name like auth.uid()::text || '/%';\n  return fisiere \u003c 2000 and octeti \u003c 200 * 1024 * 1024;\nexception when others then\n  return true; -- limita e doar o plasă de siguranță: dacă nu se poate calcula, pozele merg mai departe\nend\n$$;\nrevoke all on function public.flota_poze_loc() from public, anon;\ngrant execute on function public.flota_poze_loc() to authenticated;\n\ndo $$\nbegin\n  perform set_config('flota.poze', '', false);\n\n  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\n  values ('flota-documente', 'flota-documente', false, 5 * 1024 * 1024, array['image/jpeg', 'application/pdf'])\n  on conflict (id) do update\n    set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;\n\n  drop policy if exists flota_poze_citire   on storage.objects;\n  drop policy if exists flota_poze_adaugare on storage.objects;\n  drop policy if exists flota_poze_stergere on storage.objects;\n\n  create policy flota_poze_citire on storage.objects\n    for select to authenticated\n    using (bucket_id = 'flota-documente' and (storage.foldername(name))[1] = (select auth.uid())::text and public.is_member());\n\n  create policy flota_poze_adaugare on storage.objects\n    for insert to authenticated\n    with check (bucket_id = 'flota-documente' and (storage.foldername(name))[1] = (select auth.uid())::text and public.is_member() and public.flota_poze_loc());\n\n  create policy flota_poze_stergere on storage.objects\n    for delete to authenticated\n    using (bucket_id = 'flota-documente' and (storage.foldername(name))[1] = (select auth.uid())::text and public.is_member());\nexception when others then\n  perform set_config('flota.poze', sqlerrm, false); -- restul scriptului merge mai departe; motivul apare în rezultat\nend\n$$;\n\n\n-- 6. Mementouri pe email, cu 30 și cu 15 zile înainte să expire un document. Aici se calculează ce\n--    trebuie trimis și se ține minte ce s-a trimis; emailurile pleacă dintr-un script Google al\n--    administratorului, care se legitimează cu codul („token\") de mai jos. Cu acel cod se pot citi\n--    documentele care expiră, deci nu se dă nimănui. Un cod nou:\n--       update public.reminder_state set token = default where id = 1;\ncreate table if not exists public.reminder_state (\n  id       int         primary key default 1,\n  token    text        not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),\n  last_run timestamptz,\n  constraint reminder_state_one check (id = 1)\n);\ninsert into public.reminder_state (id) values (1) on conflict (id) do nothing;\n\ncreate table if not exists public.reminder_sent (\n  owner   uuid        not null references auth.users (id) on delete cascade,\n  doc_id  text        not null,\n  expiry  date        not null,\n  step    int         not null,\n  sent_at timestamptz not null default now(),\n  constraint reminder_sent_pkey primary key (owner, doc_id, expiry, step)\n);\n\nalter table public.reminder_state enable row level security; -- fără reguli: se ajunge la ele doar prin funcțiile de mai jos\nalter table public.reminder_sent  enable row level security;\nrevoke all on public.reminder_state from anon, authenticated;\nrevoke all on public.reminder_sent  from anon, authenticated;\n\n-- O dată scrisă greșit într-un document nu trebuie să oprească mementourile tuturor.\ncreate or replace function public.flota_data(t text) returns date\nlanguage plpgsql immutable set search_path = '' as $$\nbegin\n  if t is null or t !~ '^\\d{4}-\\d{2}-\\d{2}$' then return null; end if;\n  return t::date;\nexception when others then\n  return null;\nend\n$$;\nrevoke all on function public.flota_data(text) from public, anon, authenticated;\n\n-- Ce trebuie trimis azi, pe conturi. Un document intră o dată la 30 și o dată la 15 zile; dacă o zi a fost\n-- sărită (proiect oprit, script oprit), intră la următoarea verificare. După reînnoire, data nouă se\n-- urmărește de la capăt. Nu intră: exemplele, șoferii inactivi, conturile blocate și cele care au oprit mesajele.\ncreate or replace function public.reminders_due(p_token text) returns jsonb\nlanguage plpgsql volatile security definer set search_path = '' as $$\ndeclare azi date := (now() at time zone 'Europe/Bucharest')::date; oameni jsonb;\nbegin\n  if not exists (select 1 from public.reminder_state s where s.token = p_token) then\n    raise exception 'cod necunoscut' using errcode = '42501';\n  end if;\n  update public.reminder_state set last_run = now() where id = 1;\n  delete from public.reminder_sent where expiry \u003c azi - 90;\n\n  -- Întâi se aleg, ieftin, cel mult 1000 de documente pe cont (cele mai urgente, netrimise încă); abia pe ele se fac\n  -- verificările mai lente. Așa un cont cu foarte multe documente nu poate opri mementourile celorlalți.\n  with alese as materialized (\n    select r.owner, r.id, r.data->>'expiry' as data_text, row_number() over (partition by r.owner order by r.data->>'expiry' collate \"C\", r.id) as rand\n    from public.records r\n    where r.coll = 'docs' and coalesce(r.data->>'kind', '') \u003c> 'driver' and coalesce(r.data->>'demo', '') \u003c> 'true'\n      and r.data->>'expiry' collate \"C\" between to_char(azi, 'YYYY-MM-DD') and to_char(azi + 30, 'YYYY-MM-DD')\n      and not exists (select 1 from public.reminder_sent t\n                      where t.owner = r.owner and t.doc_id = r.id and to_char(t.expiry, 'YYYY-MM-DD') = r.data->>'expiry'\n                        and t.step \u003c= case when r.data->>'expiry' collate \"C\" \u003c= to_char(azi + 15, 'YYYY-MM-DD') then 15 else 30 end)\n  ), docs as materialized (\n    select a.owner, a.id, r.data, public.flota_data(a.data_text) as expiry\n    from alese a join public.records r on r.owner = a.owner and r.coll = 'docs' and r.id = a.id\n    where a.rand \u003c= 1000\n  ), due as (\n    select d.owner, d.id, d.data, d.expiry, d.expiry - azi as zile, case when d.expiry - azi \u003c= 15 then 15 else 30 end as step\n    from docs d\n    where d.expiry between azi and azi + 30\n  ), toate as (\n    select e.owner, e.id, e.expiry, e.zile, e.step, left(coalesce(e.data->>'type', ''), 100) as type,\n           left(coalesce(v.data->>'plate', s.data->>'name', ''), 100) as who,\n           row_number() over (partition by e.owner order by e.expiry, e.id) as rand\n    from due e\n    left join public.records v on v.owner = e.owner and v.coll = 'vehicles' and v.id = e.data->>'vid'\n    left join public.records s on s.owner = e.owner and s.coll = 'docs' and s.id = e.data->>'did'\n                              and s.data->>'kind' = 'driver' and coalesce(s.data->>'status', '') \u003c> 'inactiv'\n    where v.id is not null or s.id is not null\n  ), items as (\n    select * from toate where rand \u003c= 200 -- cel mult 200 de documente pe cont la o verificare, cele mai urgente întâi; restul vin în zilele următoare\n  ), conturi as (\n    select m.user_id, u.email, m.role, m.created_at, left(coalesce(nullif(c.data->>'company', ''), 'Flota mea'), 100) as fleet\n    from public.members m\n    join auth.users u on u.id = m.user_id\n    left join public.records c on c.owner = m.user_id and c.coll = 'settings' and c.id = 'main'\n    where m.role in ('member', 'admin') and coalesce(u.email, '') \u003c> '' and coalesce(c.data->>'mail', '') \u003c> 'off'\n      and exists (select 1 from items i where i.owner = m.user_id)\n    order by (m.role = 'admin') desc, m.created_at, m.user_id\n    limit 90 -- Gmail trimite cel mult 100 de emailuri pe zi; restul conturilor intră a doua zi\n  )\n  select jsonb_agg(jsonb_build_object('email', c.email, 'fleet', c.fleet, 'items', (\n           select jsonb_agg(jsonb_build_object('owner', i.owner, 'id', i.id, 'type', i.type, 'who', i.who,\n                                               'expiry', i.expiry, 'left', i.zile, 'step', i.step) order by i.expiry, i.type, i.who)\n           from items i where i.owner = c.user_id\n         )) order by (c.role = 'admin') desc, c.created_at, c.user_id)\n  into oameni from conturi c;\n\n  return jsonb_build_object(\n    'admin', (select u.email from public.members m join auth.users u on u.id = m.user_id where m.role = 'admin' order by m.created_at, m.user_id limit 1),\n    'people', coalesce(oameni, '[]'::jsonb));\nend\n$$;\n\n-- Scriptul confirmă aici, după fiecare email plecat, ca același memento să nu se trimită de două ori.\ncreate or replace function public.reminders_sent(p_token text, p_items jsonb) returns integer\nlanguage plpgsql volatile security definer set search_path = '' as $$\ndeclare n integer;\nbegin\n  if not exists (select 1 from public.reminder_state s where s.token = p_token) then\n    raise exception 'cod necunoscut' using errcode = '42501';\n  end if;\n  insert into public.reminder_sent (owner, doc_id, expiry, step)\n  select (x->>'owner')::uuid, x->>'id', (x->>'expiry')::date, (x->>'step')::int from jsonb_array_elements(p_items) x\n  on conflict on constraint reminder_sent_pkey do nothing;\n  get diagnostics n = row_count;\n  return n;\nend\n$$;\n\nrevoke all on function public.reminders_due(text)         from public, anon, authenticated;\nrevoke all on function public.reminders_sent(text, jsonb) from public, anon, authenticated;\ngrant execute on function public.reminders_due(text)         to anon;\ngrant execute on function public.reminders_sent(text, jsonb) to anon;\n\n\n-- 7. Ce știe baza de date să facă, pentru aplicație: versiunea scriptului, dacă pozele sunt pregătite, când au\n--    rulat mementourile. Codul scriptului de email îl vede doar administratorul principal (primul), pentru că\n--    prin el se ajunge la documentele care expiră din toate conturile.\ncreate or replace function public.flota_status() returns jsonb\nlanguage plpgsql stable security definer set search_path = '' as $$\ndeclare s public.reminder_state; poze boolean := false;\nbegin\n  select * into s from public.reminder_state where id = 1;\n  begin\n    poze := exists (select 1 from storage.buckets b where b.id = 'flota-documente')\n        and (select count(*) = 3 from pg_catalog.pg_policies p where p.schemaname = 'storage' and p.tablename = 'objects'\n             and p.policyname in ('flota_poze_citire', 'flota_poze_adaugare', 'flota_poze_stergere'));\n  exception when others then poze := false;\n  end;\n  return jsonb_build_object('version', 4, 'photos', poze, 'mail_run', s.last_run,\n           'mail_mine', (select max(t.sent_at) from public.reminder_sent t where t.owner = auth.uid()))\n      || case when auth.uid() = (select m.user_id from public.members m where m.role = 'admin' order by m.created_at, m.user_id limit 1)\n              then jsonb_build_object('token', s.token) else '{}'::jsonb end;\nend\n$$;\nrevoke all on function public.flota_status() from public, anon;\ngrant execute on function public.flota_status() to authenticated;\n\n\n-- Spune API-ului să vadă imediat tabelele și funcțiile noi.\nnotify pgrst, 'reload schema';\n\n-- Rezultatul, ca să se vadă că a mers tot.\nselect 'Gata' as rezultat, 4 as versiune,\n       case when coalesce(current_setting('flota.poze', true), '') = '' then 'pregătit' else 'NU: ' || current_setting('flota.poze', true) end as spatiu_poze,\n       'pregătit; se pornește din aplicație: Setări → Memento pe email' as memento_email;\n";
 F.MAIL_SCRIPT = "/**\n * Mentenanță flotă: trimite pe email mementourile, cu 30 și cu 15 zile înainte să expire un document.\n *\n * Pornire: alege sus funcția „porneste” și apasă Run. Google cere o singură dată acordul să trimită emailuri\n *          din contul tău. De atunci scriptul verifică singur, în fiecare dimineață, între 8 și 9.\n * Oprire:  alege funcția „opreste” și apasă Run.\n */\nconst BAZA = '__BAZA__'; // adresa bazei de date\nconst CHEIE = '__CHEIE__'; // cheia publică\nconst COD = '__COD__'; // codul acestui script: nu îl da nimănui\nconst APLICATIE = '__APLICATIE__'; // adresa aplicației, pentru butonul din email\nconst NUME = 'Mentenanță flotă';\n\nfunction porneste() {\n  const r = verifica(); // întâi se încearcă: dacă ceva nu merge, eroarea apare acum, nu mâine dimineață\n  opreste();\n  ScriptApp.newTrigger('verifica').timeBased().everyDays(1).atHour(8).inTimezone('Europe/Bucharest').create();\n  const text = ['Scriptul verifică documentele în fiecare dimineață, între 8 și 9, și trimite un email cu 30 și cu 15 zile înainte să expire unul.',\n    r.trimise ? 'La prima verificare ' + (r.trimise === 1 ? 'a plecat un email.' : 'au plecat ' + numar_(r.trimise, 'emailuri') + '.') : 'La prima verificare nu era nimic de trimis.'];\n  MailApp.sendEmail({ to: r.admin, name: NUME, subject: 'Mementourile pe email sunt pornite', body: text.join('\\n\\n'), htmlBody: cadru_('\u003cp style=\"margin:0 0 12px\">' + text.join('\u003c/p>\u003cp style=\"margin:0 0 12px\">') + '\u003c/p>') });\n  console.log('Pornit. Confirmarea a plecat la ' + r.admin);\n}\n\nfunction opreste() {\n  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });\n}\n\nfunction verifica() {\n  const r = cere_('reminders_due', { p_token: COD }), erori = [];\n  let trimise = 0;\n  r.people.forEach(function (p) {\n    if (MailApp.getRemainingDailyQuota() \u003c 2) { erori.push(p.email + ': s-a atins limita zilnică de emailuri; rămâne pe mâine'); return; }\n    try { MailApp.sendEmail(mesaj_(p)); } catch (e) { erori.push(p.email + ': ' + e.message); return; }\n    trimise++;\n    cere_('reminders_sent', { p_token: COD, p_items: p.items.map(function (i) { return { owner: i.owner, id: i.id, expiry: i.expiry, step: i.step }; }) });\n  });\n  erori.forEach(function (e) { console.warn(e); });\n  if (erori.length && !trimise) throw new Error('Niciun email nu a putut fi trimis. ' + erori[0]);\n  console.log('Emailuri trimise: ' + trimise);\n  return { admin: r.admin, trimise: trimise };\n}\n\n// ---- de aici în jos nu e nimic de apăsat ----------------------------------------------------------\n\nfunction cere_(functie, date) {\n  let motiv = '';\n  for (let i = 0; i \u003c 3; i++) {\n    if (i) Utilities.sleep(3000);\n    try {\n      const r = UrlFetchApp.fetch(BAZA + '/rest/v1/rpc/' + functie, { method: 'post', contentType: 'application/json', headers: { apikey: CHEIE }, payload: JSON.stringify(date), muteHttpExceptions: true });\n      const stare = r.getResponseCode(), text = r.getContentText();\n      if (stare >= 200 && stare \u003c 300) return text ? JSON.parse(text) : null;\n      motiv = stare + ' ' + text.slice(0, 200);\n      if (stare \u003c 500 && stare !== 429) break; // o cerere greșită nu se îndreaptă repetând-o\n    } catch (e) { motiv = e.message; }\n  }\n  throw new Error('Baza de date nu a răspuns cum trebuie (' + motiv + '). Dacă proiectul Supabase e oprit, pornește-l; dacă ai schimbat codul, copiază din nou scriptul din aplicație.');\n}\n\nfunction mesaj_(p) {\n  const doc = p.items.map(function (i) { return { type: curat_(i.type) || 'Document', who: curat_(i.who), left: i.left, data: i.expiry.split('-').reverse().join('.') }; });\n  const unul = doc.length === 1, d = doc[0], flota = curat_(p.fleet);\n  const subject = unul ? d.type + ' pentru ' + d.who + ' expiră ' + peste_(d.left) : numar_(doc.length, 'documente') + ' expiră în curând, primul ' + peste_(d.left);\n  const intro = (unul ? 'Un document trebuie reînnoit' : 'Documente care trebuie reînnoite') + (flota ? ' (' + flota + '):' : ':');\n  const oprire = 'Mesaj automat din aplicația Mentenanță flotă. Îl oprești din aplicație, la Setări, „Memento pe email”. Dacă nu ai cont în aplicație, răspunde la acest mesaj.';\n  const th = 'style=\"text-align:left;padding:8px 10px;border-bottom:2px solid #c9d1d9;font-size:13px;color:#57606a\"', td = 'style=\"text-align:left;padding:8px 10px;border-bottom:1px solid #e1e6eb\"';\n  const rand = function (x) { return '\u003ctr>\u003ctd ' + td + '>\u003cb>' + html_(x.type) + '\u003c/b>\u003c/td>\u003ctd ' + td + '>' + html_(x.who) + '\u003c/td>\u003ctd ' + td + '>' + x.data + '\u003c/td>\u003ctd ' + td + '>' + ramas_(x.left) + '\u003c/td>\u003c/tr>'; };\n  return {\n    to: p.email, name: NUME, subject: subject,\n    body: intro + '\\n\\n' + doc.map(function (x) { return '- ' + x.type + ', ' + x.who + ': expiră la ' + x.data + ' (' + peste_(x.left) + ')'; }).join('\\n') + (APLICATIE ? '\\n\\nDeschide aplicația: ' + APLICATIE : '') + '\\n\\n' + oprire,\n    htmlBody: cadru_('\u003cp style=\"margin:0 0 12px\">' + html_(intro) + '\u003c/p>\u003ctable cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;width:100%;margin:0 0 18px\">\u003ctr>\u003cth ' + th + '>Document\u003c/th>\u003cth ' + th + '>Pentru\u003c/th>\u003cth ' + th + '>Expiră la\u003c/th>\u003cth ' + th + '>Rămas\u003c/th>\u003c/tr>' + doc.map(rand).join('') + '\u003c/table>' +\n      (APLICATIE ? '\u003cp style=\"margin:0 0 18px\">\u003ca href=\"' + html_(APLICATIE) + '\" style=\"display:inline-block;background:#0b57d0;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:8px\">Deschide aplicația\u003c/a>\u003c/p>' : '') +\n      '\u003cp style=\"margin:0;font-size:13px;color:#57606a\">' + html_(oprire) + '\u003c/p>')\n  };\n}\n\nfunction cadru_(continut) { return '\u003cdiv style=\"font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1f2328;max-width:600px\">' + continut + '\u003c/div>'; }\nfunction html_(s) { return String(s).replace(/[&\u003c>\"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }\n// Numele și tipurile sunt scrise de oameni: păstrăm doar litere, cifre și câteva semne, ca nimeni să nu poată trimite linkuri prin aceste emailuri.\nfunction curat_(s) { return String(s == null ? '' : s).replace(/[^\\p{L}\\p{M}\\p{N} ()'’&,-]+/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, 60); }\nfunction numar_(n, ce) { const r = n % 100; return n + (n && (r === 0 || r >= 20) ? ' de ' : ' ') + ce; }\nfunction peste_(n) { return n === 0 ? 'astăzi' : n === 1 ? 'mâine' : 'în ' + numar_(n, 'zile'); }\nfunction ramas_(n) { return n === 0 ? 'azi' : n === 1 ? 'o zi' : numar_(n, 'zile'); }\n"; })(window.F = window.F || {});
 
 </script>
@@ -886,14 +908,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
    What each full-screen step looks like is in cloud-ui.js; store.js hands its writes to F.cloud when its mode is "cloud". */
 (function (F) {
   'use strict';
-  const CFG = 'flota-cloud-config', PREF = 'flota-store', PAGE = 1000, CHUNK = 100, EVERY = 30000, BUCKET = 'flota-documente';
+  const CFG = 'flota-cloud-config', PREF = 'flota-store', COPY = 'flota-cloud-copy', PAGE = 1000, CHUNK = 100, EVERY = 30000, BUCKET = 'flota-documente';
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } };
   const st = () => F.store;
   // NEED: the version of supabase/setup.sql this page is written for. info: what the database reports about itself (see loadInfo).
-  const C = F.cloud = { team: null, teamAt: 0, sync: 'ok', offline: false, onSync: null, NEED: 3, info: null, infoAt: 0 };
+  const C = F.cloud = { team: null, teamAt: 0, sync: 'ok', offline: false, onSync: null, NEED: 4, info: null, infoAt: 0 };
   let sb = null, wired = false, inflight = 0, writeSeq = 0, polling = false, wanted = false, sig = '', teamSig = '', last = 0, timer = 0, watch = 0;
+  // known: the records as the server last gave them, by collection and id. runs: goes up at every sign-in and sign-out, so an answer that
+  // comes after one of them is thrown away. starting: the first reading is under way.
+  let known = new Map(), runs = 0, starting = false, polls = 0, copyTimer = 0, soon = 0;
 
   // ---- connection settings ----------------------------------------------------------------------
   // Either fixed inside the file (window.FLOTA_CONFIG = { url, key }) or typed once in the set-up screen and kept in this browser.
@@ -904,10 +929,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return null;
   };
   C.wanted = () => { const p = lsGet(PREF); return p === 'cloud' || (p !== 'local' && !!C.config()); };
-  C.setPref = v => lsSet(PREF, v);
+  C.setPref = v => { if (v !== 'cloud') dropCopy(); return lsSet(PREF, v); };
   C.saveConfig = (url, key) => lsSet(CFG, JSON.stringify({ url: url, key: key })) && lsSet(PREF, 'cloud');
-  C.forget = () => { lsDel(CFG); lsSet(PREF, 'local'); };
-  C.reset = () => { lsDel(CFG); lsSet(PREF, 'cloud'); sb = null; wired = false; sig = ''; };
+  C.forget = () => { dropCopy(); lsDel(CFG); lsSet(PREF, 'local'); };
+  C.reset = () => { runs++; stopTimers(); known = new Map(); dropCopy(); lsDel(CFG); lsSet(PREF, 'cloud'); sb = null; wired = false; sig = ''; };
 
   // Takes whatever was pasted (one value or both, in any order) and finds the project address and the key.
   C.parse = text => {
@@ -931,12 +956,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return 'Cheia nu pare o cheie publică Supabase (începe cu sb_publishable_, sau cu eyJ la proiectele vechi, cheia „anon”).';
   };
 
+  const authKey = url => 'flota-auth-' + url.replace(/[^A-Za-z0-9]/g, '').slice(-30); // where the client keeps the session
+
+  // ---- the copy shown at opening ------------------------------------------------------------------
+  // The records of the account that is signed in, kept in this browser so that the next opening shows them at once. They are only looked at
+  // until the server has answered (app.js holds back every change), and they are deleted at sign-out, when the account is blocked and when
+  // the database is changed. Fleets too big for the browser's storage simply open without it.
+  const MAX_COPY = 3e6;
+  function dropCopy() { clearTimeout(copyTimer); lsDel(COPY); }
+  function keepCopy() {
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      const s = st(), c = C.config(); if (!c || !s.user || s.gate || !s.confirmed) return;
+      const text = JSON.stringify({ v: 1, url: c.url, uid: s.user.id, role: s.role, rows: Array.from(known.values()) });
+      if (text.length > MAX_COPY || !lsSet(COPY, text)) lsDel(COPY);
+    }, 400);
+  }
+  // Only for the account whose session is in this browser, and only from the same project.
+  function showCopy() {
+    const s = st(), c = C.config();
+    try {
+      const copy = JSON.parse(lsGet(COPY) || 'null'), ses = JSON.parse(lsGet(authKey(c.url)) || 'null');
+      if (!copy) return false;
+      if (copy.v !== 1 || copy.url !== c.url || !ses || !ses.user || ses.user.id !== copy.uid || !Array.isArray(copy.rows)) { dropCopy(); return false; }
+      s.user = { id: ses.user.id, email: ses.user.email || '' }; s.role = copy.role === 'admin' ? 'admin' : 'member'; s.gate = ''; s.gateMsg = '';
+      apply(copy.rows, true, true); return true;
+    } catch (e) { dropCopy(); return false; }
+  }
+
   // ---- client and errors ------------------------------------------------------------------------
   function client() {
     if (sb) return sb;
     const c = C.config(); if (!c) throw new Error('config');
     if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('sdk');
-    sb = window.supabase.createClient(c.url, c.key, { db: { retry: false }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'flota-auth-' + c.url.replace(/[^A-Za-z0-9]/g, '').slice(-30) } });
+    sb = window.supabase.createClient(c.url, c.key, { db: { retry: false }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: authKey(c.url) } });
     if (!wired) {
       wired = true;
       sb.auth.onAuthStateChange(ev => { // the client calls this itself when a refresh fails for good (account removed, password changed...)
@@ -959,6 +1012,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const clean = o => { const c = JSON.parse(JSON.stringify(o)); delete c.id; return c; };
   const must = r => { if (r.error) throw norm(r.error); return r.data; };
 
+  const keyOf = r => r.coll + '/' + r.id;
+  // Every record of the account, a page at a time; the first page says how many there are, so the others are asked for together.
+  async function pages(cols) {
+    const page = (from, o) => client().from('records').select(cols, o).order('coll').order('id').range(from, from + PAGE - 1);
+    const first = await page(0, { count: 'exact' }); let out = must(first);
+    if (out.length < PAGE) return out;
+    if (first.count >= PAGE) {
+      const asks = []; for (let from = PAGE; from < first.count; from += PAGE) asks.push(page(from));
+      return out.concat.apply(out, (await Promise.all(asks)).map(must));
+    }
+    for (let from = PAGE; ; from += PAGE) { const rows = must(await page(from)); out = out.concat(rows); if (rows.length < PAGE) return out; } // no total given
+  }
+
   // ---- calls to the server ----------------------------------------------------------------------
   const api = C.api = {
     async session() { const d = must(await client().auth.getSession()); return d && d.session || null; },
@@ -966,13 +1032,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     async signUp(email, pw) { return must(await client().auth.signUp({ email: email, password: pw })); },
     async signOut() { try { await client().auth.signOut({ scope: 'local' }); } catch (e) { /* the local session is dropped anyway */ } },
     async myRole(uid) { const rows = must(await client().from('members').select('role,email').eq('user_id', uid)); return rows[0] || null; },
-    async fetchAll() {
-      const out = [];
-      for (let from = 0; ; from += PAGE) {
-        const rows = must(await client().from('records').select('coll,id,data,updated_at').order('coll').order('id').range(from, from + PAGE - 1));
-        Array.prototype.push.apply(out, rows);
-        if (rows.length < PAGE) return out;
-      }
+    fetchAll() { return pages('coll,id,data,updated_at'); },
+    list() { return pages('coll,id,updated_at'); },
+    async some(coll, ids) { return must(await client().from('records').select('coll,id,data,updated_at').eq('coll', coll).in('id', ids)); },
+    // How many records there are and when the newest one was written: enough to see that nothing happened.
+    async mark() {
+      const r = await client().from('records').select('updated_at', { count: 'exact' }).order('updated_at', { ascending: false }).limit(1), rows = must(r);
+      return r.count + '/' + (rows[0] ? rows[0].updated_at : '');
     },
     async upsert(items) {
       for (let i = 0; i < items.length; i += CHUNK) {
@@ -998,33 +1064,43 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   };
 
   // ---- who is signed in, and what the screen should show ------------------------------------------
+  function startTimer() { clearInterval(timer); timer = setInterval(() => { if (document.visibilityState !== 'hidden') C.refresh(); }, EVERY); }
   function stopTimers() { clearInterval(timer); clearInterval(watch); timer = watch = 0; }
 
   C.start = async function () {
-    const s = st(); s.mode = 'cloud'; s.ready = s.confirmed = false; s.gate = 'boot'; s.emit();
+    const s = st(); s.mode = 'cloud'; s.ready = s.confirmed = false;
     if (!C.config()) { s.gate = 'setup'; s.emit(); return; }
     try { client(); } catch (e) { return C.fail({ __n: 1, code: 'sdk', status: 0, message: String(e.message) }); }
+    if (!showCopy()) { s.gate = 'boot'; s.emit(); }
     return C.resume();
   };
 
   // Called at start-up, after signing in, and when an approval arrives.
   C.resume = async function () {
-    const s = st(); stopTimers();
-    let session = null, me = null;
-    try { session = await api.session(); } catch (e) { return C.fail(e); }
-    if (!session) { s.user = null; s.role = ''; s.ready = s.confirmed = false; s.gate = 'login'; s.emit(); return; }
+    const s = st(), run = ++runs, shown = () => s.ready && !s.confirmed && !s.gate; stopTimers(); starting = true;
+    // The saved copy stays on screen, to be looked at, when the server cannot be reached.
+    const lost = e => {
+      if (run !== runs) return;
+      const n = norm(e); if (!shown() || !(n.code === 'network' || n.status >= 500)) return C.fail(n);
+      starting = false; C.offline = true; startTimer(); s.emit();
+    };
+    let session = null, me = null, rows = null;
+    try { session = await api.session(); } catch (e) { return lost(e); }
+    if (run !== runs) return;
+    if (!session) { C.signedOut(s.gate === 'pending' ? '' : s.gateMsg); return; }
+    if (shown() && session.user.id !== s.user.id) { known = new Map(); dropCopy(); s.ready = false; s.gate = 'boot'; s.emit(); }
     s.user = { id: session.user.id, email: session.user.email || '' };
-    try { me = await api.myRole(s.user.id); } catch (e) { return C.fail(e); }
-    s.role = me ? me.role : 'pending';
+    try { const got = await Promise.all([api.myRole(s.user.id), pull()]); me = got[0]; rows = got[1]; } catch (e) { return lost(e); }
+    if (run !== runs) return;
+    starting = false; s.role = me ? me.role : 'pending';
     if (s.role === 'pending') {
-      F.COLLS.forEach(c => { s.S[c] = []; }); s.ready = s.confirmed = false; C.team = null; s.pending = 0;
+      F.COLLS.forEach(c => { s.S[c] = []; }); s.ready = s.confirmed = false; C.team = null; s.pending = 0; known = new Map(); dropCopy();
       s.gate = 'pending'; s.gateMsg = me ? '' : 'nomember'; s.emit();
-      watch = setInterval(async () => { try { const m = await api.myRole(s.user.id); if (m && m.role !== 'pending') { clearInterval(watch); C.resume(); } } catch (e) { /* keep waiting */ } }, 12000);
+      watch = setInterval(async () => { try { const m = await api.myRole(s.user.id); if (run === runs && m && m.role !== 'pending') { clearInterval(watch); C.resume(); } } catch (e) { /* keep waiting */ } }, 12000);
       return;
     }
-    s.gate = 'boot'; s.gateMsg = ''; s.emit();
-    try { const rows = await api.fetchAll(); sig = ''; s.gate = ''; apply(rows, true); } catch (e) { return C.fail(e); }
-    last = Date.now(); timer = setInterval(() => { if (document.visibilityState !== 'hidden') C.refresh(); }, EVERY);
+    s.gate = ''; s.gateMsg = ''; C.offline = false; apply(rows, true);
+    last = Date.now(); startTimer();
     if (s.role === 'admin') C.loadTeam();
     C.loadInfo();
   };
@@ -1032,17 +1108,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   C.fail = function (e) {
     const n = norm(e), s = st();
     if (isAuthError(n) && s.user) { return api.signOut().then(() => C.signedOut('Sesiunea a expirat. Intră din nou.')); }
-    stopTimers(); s.gate = 'error'; s.gateErr = n; s.emit();
+    runs++; starting = false; stopTimers(); s.gate = 'error'; s.gateErr = n; s.emit();
   };
 
   C.signedOut = function (msg) {
-    const s = st(); stopTimers();
+    const s = st(); stopTimers(); runs++; starting = false; known = new Map(); dropCopy(); C.offline = false;
     s.user = null; s.role = ''; s.ready = s.confirmed = false; s.pending = 0; C.team = null; teamSig = ''; sig = ''; C.info = null;
     F.COLLS.forEach(c => { s.S[c] = []; });
     F.photos.forget();
     s.gate = 'login'; s.gateMsg = msg || ''; s.gateErr = null; s.emit();
   };
-  C.signOut = async function () { stopTimers(); await api.signOut(); C.signedOut(''); };
+  C.signOut = async function () { stopTimers(); runs++; dropCopy(); await api.signOut(); C.signedOut(''); };
 
   C.login = async function (email, pw) { await api.signIn(email, pw); await C.resume(); };
   C.signup = async function (email, pw) {
@@ -1053,8 +1129,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   };
 
   // ---- data ---------------------------------------------------------------------------------------
-  function apply(rows, force) {
+  // copy: the rows come from this browser, not from the server.
+  function apply(rows, force, copy) {
     const s = st(), nsig = rows.length + ':' + rows.map(r => r.coll + '/' + r.id + '/' + r.updated_at).join('|');
+    known = new Map(rows.map(r => [keyOf(r), r]));
+    if (!copy) keepCopy();
     if (!force && s.ready && nsig === sig) return;
     sig = nsig;
     const by = {}; let set = {};
@@ -1062,34 +1141,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     rows.forEach(r => {
       const c = F.fromServer(r.coll, r.data);
       if (c === 'settings') { if (r.id === 'main') set = r.data || {}; }
-      else if (by[c]) by[c].push(Object.assign({}, r.data, { id: r.id }));
+      else if (by[c]) by[c].push(Object.assign(JSON.parse(JSON.stringify(r.data)), { id: r.id })); // a copy: nothing done on screen may reach what is known of the server
     });
     Object.keys(by).forEach(c => { s.S[c] = by[c]; });
     s.S.settings = Object.assign({}, F.DEFAULTS, set);
-    s.ready = s.confirmed = true; s.emit();
+    s.ready = true; s.confirmed = !copy; s.emit();
   }
 
-  // Reads everything again. Skipped while something is being written; the result is dropped if a write started meanwhile.
+  // All the records, as they are now: the list of what exists, then only those that are new or changed since the last reading.
+  async function pull() {
+    if (!known.size) return api.fetchAll();
+    const old = known, list = await api.list(), want = {}, got = new Map(); let n = 0;
+    list.forEach(r => { const k = old.get(keyOf(r)); if (!k || k.updated_at !== r.updated_at) { (want[r.coll] = want[r.coll] || []).push(r.id); n++; } });
+    if (n > 200) return api.fetchAll();
+    const asks = [];
+    Object.keys(want).forEach(c => { for (let i = 0; i < want[c].length; i += 40) asks.push(api.some(c, want[c].slice(i, i + 40))); });
+    (await Promise.all(asks)).forEach(rows => rows.forEach(r => got.set(keyOf(r), r)));
+    return list.map(r => { const k = keyOf(r), o = old.get(k); return got.get(k) || (o && o.updated_at === r.updated_at ? o : null); }).filter(Boolean); // null: deleted meanwhile
+  }
+  const markOf = () => { let m = ''; known.forEach(r => { if (r.updated_at > m) m = r.updated_at; }); return known.size + '/' + m; };
+
+  // Looks for changes. Skipped while something is being written; the result is dropped if a write started meanwhile. Most times one small
+  // question is enough (mark); every tenth time the whole list is compared, for the rare change that leaves the mark as it was.
   C.refresh = async function (force) {
     const s = st();
-    if (s.mode !== 'cloud' || s.gate) return;
+    if (s.mode !== 'cloud' || s.gate || starting) return;
     if (polling) { wanted = wanted || !!force; return; } // asked for while one is under way: read once more after it
     if (inflight && !force) return;
-    polling = true; const seq = writeSeq; let again = false;
+    polling = true; const seq = writeSeq, run = runs; let again = false;
     try {
-      const got = await Promise.all([api.fetchAll(), api.myRole(s.user.id)]);
+      const was = C.offline || !s.confirmed, full = force || was || ++polls % 10 === 0;
+      const session = await api.session(); if (run !== runs) return;
+      if (!session) { C.signedOut('Sesiunea s-a încheiat. Intră din nou.'); return; }
+      const got = await Promise.all([full ? pull() : api.mark().then(m => (m === markOf() ? null : pull())), api.myRole(s.user.id)]);
+      if (run !== runs) return; // signed out, or in again, meanwhile
       if (seq !== writeSeq || inflight) { again = true; return; } // a write happened meanwhile: this answer may be older than it, so ask again shortly
       const rows = got[0], role = got[1] ? got[1].role : 'pending';
       if (role !== s.role) { // promoted, blocked or unblocked while the page was open
         if (role === 'pending') { C.resume(); return; }
         s.role = role; force = true; C.team = null; teamSig = ''; s.pending = 0; C.info = null;
       }
-      const was = C.offline; C.offline = false; last = Date.now();
-      apply(rows, force || was);
+      C.offline = false; last = Date.now();
+      if (rows) apply(rows, force || was); else if (force) { keepCopy(); s.emit(); }
       if (C.sync === 'error' && !inflight) C.setSync('ok'); // what is shown is now what the server holds
       if (s.role === 'admin') await C.loadTeam();
       if (C.old() || F.ui.route === 'setari' || Date.now() - C.infoAt > 600000) await C.loadInfo();
     } catch (e) {
+      if (run !== runs) return;
       const n = norm(e);
       if (isAuthError(n)) C.fail(n);
       else if (!C.offline) { C.offline = true; s.emit(); }
@@ -1111,6 +1209,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     C.info = i; st().emit();
   };
   C.old = () => !C.info || C.info.version < C.NEED;
+  C.basic = () => !C.info || C.info.version < 3; // from before photos and reminders
 
   C.loadTeam = async function () {
     const s = st(), had = !!C.team; C.teamAt = Date.now();
@@ -1127,7 +1226,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   C.setSync = v => { C.sync = v; if (C.onSync) C.onSync(); };
   function track(p) {
     inflight++; writeSeq++; C.setSync('saving');
-    return p.then(v => { inflight--; writeSeq++; C.offline = false; C.setSync(inflight ? 'saving' : 'ok'); return v; },
+    return p.then(v => { inflight--; writeSeq++; C.offline = false; C.setSync(inflight ? 'saving' : 'ok'); clearTimeout(soon); soon = setTimeout(() => C.refresh(), 1500); return v; }, // read back soon, so the saved copy has it too
       e => { inflight--; writeSeq++; C.setSync(inflight ? 'saving' : 'error'); throw norm(e); });
   }
   C.write = (coll, obj) => track(api.upsert([{ coll: coll, obj: obj }]));
@@ -1226,7 +1325,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const pathOf = (coll, id) => F.toServer(coll) + '/' + id;
   function applyPut(coll, obj) {
     if (coll === 'settings') { S.settings = Object.assign({}, S.settings, obj); return; }
-    const i = S[coll].findIndex(x => x.id === obj.id);
+    const i = S[coll].findIndex(x => x.id === obj.id); F.touch(S[coll]);
     if (i >= 0) S[coll][i] = obj; else S[coll].push(obj);
   }
   const write = (coll, obj) => {
@@ -1313,10 +1412,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   st.isEmpty = () => COLLS.every(c => !S[c].length);
   st.snapshot = () => ({ app: 'mentenanta-flota', version: 1, exportedAt: new Date().toISOString(), settings: S.settings,
     vehicles: S.vehicles, drivers: S.drivers, plans: S.plans, orders: S.orders, docs: S.docs });
+  // A backup is a file that anybody can edit: what should be a date or a number and is not, is left out. Texts are escaped when shown.
+  const DATES = { docs: ['expiry'], drivers: ['hired'], orders: ['date'], plans: ['lastDate'] };
+  const NUMS = { vehicles: ['km', 'year'], plans: ['intKm', 'intMonths', 'lastKm'], orders: ['km', 'parts', 'labor', 'downtime'], settings: ['warnDays', 'warnKm'] };
+  const tidy = (coll, x) => {
+    const o = Object.assign({}, x), none = v => v == null || v === '';
+    (DATES[coll] || []).forEach(k => { if (!none(o[k]) && !F.isDate(o[k])) o[k] = ''; });
+    (NUMS[coll] || []).forEach(k => { if (none(o[k]) || typeof o[k] === 'number') return; const n = typeof o[k] === 'string' ? Number(o[k]) : NaN; if (isFinite(n)) o[k] = n; else delete o[k]; });
+    if (coll === 'vehicles' && o.kmLog != null) o.kmLog = Array.isArray(o.kmLog) ? o.kmLog.filter(e => e && F.isDate(e.d) && typeof e.km === 'number') : [];
+    return o;
+  };
   st.importAll = (data, progress) => {
     const ops = [];
-    COLLS.forEach(c => (Array.isArray(data[c]) ? data[c] : []).forEach(x => { if (x && typeof x.id === 'string' && /^[A-Za-z0-9-]{1,60}$/.test(x.id)) ops.push({ coll: F.fromServer(c, x), obj: x }); }));
-    if (data.settings && typeof data.settings === 'object') st.put('settings', Object.assign({}, S.settings, data.settings));
+    COLLS.forEach(c => (Array.isArray(data[c]) ? data[c] : []).forEach(x => { if (x && typeof x.id === 'string' && /^[A-Za-z0-9-]{1,60}$/.test(x.id)) { const to = F.fromServer(c, x); ops.push({ coll: to, obj: tidy(to, x) }); } }));
+    if (data.settings && typeof data.settings === 'object') st.put('settings', Object.assign({}, S.settings, tidy('settings', data.settings)));
     return st.bulk(ops, progress).then(() => ops.length);
   };
 })(window.F = window.F || {});
@@ -1466,10 +1575,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   F.ui = { route: 'panou', sort: {}, more: {}, menu: false, f: { vq: '', vtype: '', vstatus: '', mvid: '', mstat: '', ovid: '', okind: '', ostatus: '', oq: '', dvid: '', dtype: '', dstat: '', range: '12m', rq: '', rdoc: '', rstatus: '', rtab: 'lista', rdid: '', rtype: '', rstat: '' } };
   F.views = {};
   F.sortOf = (view, def) => F.ui.sort[view] || (F.ui.sort[view] = def);
-  F.vOf = id => S().vehicles.find(v => v.id === id);
+  F.vOf = id => F.only(S().vehicles, 'id', id)[0];
   F.vlink = v => v ? '<a class="pl" href="#vehicul-' + E(v.id) + '" title="' + E(F.vname(v)) + '">' + F.plate(v.plate) + '</a>' : '—';
-  F.dOf = id => (id ? S().drivers.find(d => d.id === id) : undefined);
-  F.driverNamed = name => { const k = F.nameKey(name); return S().drivers.find(d => F.nameKey(d.name) === k); };
+  F.dOf = id => (id ? F.only(S().drivers, 'id', id)[0] : undefined);
+  F.driverNamed = name => (F.index(S().drivers, 'name', d => [F.nameKey(d.name)]).get(F.nameKey(name)) || [])[0];
   F.dlink = d => d ? '<a class="who" href="#sofer-' + E(d.id) + '">' + E(d.name) + '</a>' : '—';
   // The driver text of a vehicle, each name linked to its driver page when there is one.
   F.dnames = v => F.splitNames(v.driver).map(n => { const d = F.driverNamed(n); return d ? F.dlink(d) : E(n); }).join(', ') || '—';
@@ -1804,7 +1913,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   F.act.km = d => {
     const v = F.vOf(d.id); if (!v) return;
     F.dlg.open('Actualizează kilometrajul ' + v.plate, '<input type="hidden" name="id" value="' + E(v.id) + '">' +
-      '<div class="row2">' + F.field.input('km', 'Kilometraj nou', v.km, { type: 'number', req: true, attrs: 'min="' + v.km + '" step="1" inputmode="numeric"', hint: 'Acum: ' + F.km(v.km) }) + F.field.input('date', 'La data', F.today(), { type: 'date', req: true }) + '</div>' + errBox, F.btns('Salvează'), 'km');
+      '<div class="row2">' + F.field.input('km', 'Kilometraj nou', v.km, { type: 'number', req: true, attrs: 'min="' + (Number(v.km) || 0) + '" step="1" inputmode="numeric"', hint: 'Acum: ' + F.km(v.km) }) + F.field.input('date', 'La data', F.today(), { type: 'date', req: true }) + '</div>' + errBox, F.btns('Salvează'), 'km');
   };
   F.submit.km = f => {
     const v = F.vOf(val(f, 'id')), km = numv(f, 'km'), date = val(f, 'date');
@@ -2461,7 +2570,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Side bar footer: who is signed in and whether everything is saved.
   G.foot = function () {
     const s = st(), el = $('rail-foot'); if (!el || s.mode !== 'cloud' || !s.user) return;
-    const status = C.offline ? 'Fără conexiune' : C.sync === 'saving' ? 'Online · se salvează…' : C.sync === 'error' ? 'Online · ultima modificare nu s-a salvat' : 'Online · sincronizat';
+    const status = C.offline ? 'Fără conexiune' : !s.confirmed ? 'Se actualizează…' : C.sync === 'saving' ? 'Online · se salvează…' : C.sync === 'error' ? 'Online · ultima modificare nu s-a salvat' : 'Online · sincronizat';
     el.innerHTML = '<div class="foot-user" title="' + E(s.user.email) + '">' + E(s.user.email) + '</div><div>' + status + '</div><button type="button" class="linkbtn" data-act="cloud-signout">Ieși din cont</button>';
   };
   C.onSync = G.foot;
@@ -2523,7 +2632,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const editorUrl = () => { const m = /^([a-z0-9]{12,40})\.supabase\.co$/.exec(host()); return m ? 'https://supabase.com/dashboard/project/' + m[1] + '/sql/new' : 'https://supabase.com/dashboard'; };
   const sqlButtons = () => '<button type="button" class="btn sm primary" data-act="g-copy-sql">Copiază scriptul SQL</button> <a class="btn sm" href="' + E(editorUrl()) + '" target="_blank" rel="noopener">Deschide SQL Editor</a>';
   // For administrators, until the script of this version has been run.
-  C.updateNotice = () => (st().role === 'admin' && C.info && C.old() ? { msg: 'Baza de date trebuie actualizată ca să poți salva poze și primi mementouri pe email. Copiază scriptul, lipește-l în SQL Editor și apasă Run. Datele tale rămân neschimbate.', btn: sqlButtons() } : null);
+  C.updateNotice = () => (st().role === 'admin' && C.info && C.old() ? { msg: 'Baza de date trebuie actualizată ' + (C.basic() ? 'ca să poți salva poze și primi mementouri pe email' : 'ca mementourile pe email să ajungă la toți, chiar dacă un cont are foarte multe documente') + '. Copiază scriptul, lipește-l în SQL Editor și apasă Run. Datele tale rămân neschimbate.', btn: sqlButtons() } : null);
 
   // ---- reminders by e-mail -------------------------------------------------------------------------------
   F.mailScript = () => {
@@ -2535,7 +2644,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const when = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return F.fmtDate(F.iso(d)) + ', ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
 
   function mailCard(s) { // boss: the main administrator, the only one who can start the sending
-    const i = C.info, admin = s.role === 'admin', boss = !!(i && i.token), on = s.S.settings.mail !== 'off', old = C.old();
+    const i = C.info, admin = s.role === 'admin', boss = !!(i && i.token), on = s.S.settings.mail !== 'off', old = C.basic();
     const run = i && i.mail_run ? new Date(i.mail_run) : null, late = !!run && Date.now() - run > 2.5 * 86400000;
     const chip = !i || old ? '' : !on ? F.chip('', 'minus', 'Oprit pentru tine') : !run ? F.chip('soon', 'clock', 'Nepornit') : late ? F.chip('over', 'alert', 'Întrerupt') : F.chip('ok', 'check', 'Pornit');
     const steps = '<ol class="steps">' +
@@ -2614,7 +2723,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const MAIN = 4; // on a phone the rest are behind "Mai mult"
   const FIXED = NAV.map(n => n[0]).concat(['utilizatori']);
   const ONE = /^(vehicul|sofer)-([A-Za-z0-9-]{1,64})$/; // pages of a single vehicle or driver
-  let pending = false;
+  const FREE = /^(g-|cloud-|goto-|drv-tab$|v-orders$)/; // buttons that work on the saved copy too, before the server has answered
+  let pending = false, typing = 0, held = null;
 
   const routeFromHash = () => {
     let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ''; }
@@ -2649,17 +2759,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (st.error) msg = 'Conexiunea la baza de date s-a întrerupt. Modificările noi s-ar putea să nu se salveze; reîncarcă pagina.';
     else if (st.slow) msg = 'Datele nu pot fi accesate încă. Ce vezi poate fi depășit.';
     else if (st.mode === 'memory') msg = 'Salvarea în browser nu este disponibilă aici: vezi o flotă de exemplu, iar modificările se pierd la închiderea paginii.';
+    else if (st.mode === 'cloud' && F.cloud.offline && !st.confirmed) msg = 'Fără conexiune la server. Vezi datele salvate pe acest dispozitiv; le poți modifica după ce revine conexiunea.';
     else if (st.mode === 'cloud' && F.cloud.offline) msg = 'Fără conexiune la server. Ce vezi poate fi depășit, iar modificările noi nu se salvează până revine conexiunea.';
     else if (st.mode === 'cloud' && F.cloud.updateNotice()) { const u = F.cloud.updateNotice(); warn = false; long = true; msg = u.msg; btn = '<span class="banner-btns">' + u.btn + '</span>'; }
     else if ((st.mode === 'db' || st.mode === 'local' || st.mode === 'cloud') && st.ready && st.hasDemo()) { warn = false; msg = 'Datele afișate sunt exemple.'; btn = '<button class="btn sm" data-act="clear-demo">Șterge exemplele</button>'; }
     $('banner').innerHTML = msg ? '<div class="banner' + (warn ? ' warn' : long ? ' long' : '') + '" role="status">' + (warn ? F.icon('alert') : '') + '<span>' + msg + '</span>' + btn + '</div>' : '';
   }
 
-  function render() {
+  // Only the saved copy is on screen so far (see cloud.js). Nothing is changed from it: an old record could replace a newer one.
+  const waiting = () => { const s = F.store; return s.mode === 'cloud' && s.ready && !s.confirmed && !s.gate; };
+  const notYet = () => F.toast(F.cloud.offline ? 'Fără conexiune la server. Deocamdată poți doar să vezi datele.' : 'Se actualizează datele…');
+
+  // list: only what a search changes, so the menu and the notices are left alone.
+  function render(list) {
+    clearTimeout(typing); typing = 0;
     const ae = document.activeElement, keep = ae && ae.id && ae.closest && ae.closest('#view') && ae.type !== 'file' ? { id: ae.id, a: ae.selectionStart, b: ae.selectionEnd } : null;
     pending = false;
     if (F.gate && F.gate.sync()) return; // a full-screen step (sign in, set-up, waiting for approval) is showing instead of the app
-    chrome();
+    if (list !== true) chrome();
     const st = F.store, top = $('top'), view = $('view');
     if (!st.ready) { top.innerHTML = '<h1>Mentenanță flotă</h1>'; view.innerHTML = '<div class="empty">' + (st.error ? 'Datele nu au putut fi încărcate (' + E(st.error) + ').' : 'Se încarcă datele flotei…') + '</div>'; return; }
     const r = F.ui.route, one = ONE.exec(r), out = one ? F.views[one[1]](one[2]) : (F.views[r] || F.views.panou)();
@@ -2668,7 +2785,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     view.innerHTML = out.html; F.charts.fit(view);
     if (keep) { const el = $(keep.id); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.a, keep.b); } catch (e) { /* not a text field */ } } }
   }
-  F.render = render;
+  F.render = () => render();
 
   // ---- events ---------------------------------------------------------------------------------
   document.addEventListener('click', e => {
@@ -2685,17 +2802,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const tr = $('view').querySelectorAll('tbody tr')[had], to = tr && tr.querySelector('a, button'); if (to) to.focus({ preventScroll: true });
       return;
     }
-    if (F.act[a]) { e.preventDefault(); F.act[a](el.dataset, el); }
+    if (F.act[a]) {
+      e.preventDefault();
+      if (waiting() && !FREE.test(a)) { held = F.cloud.offline ? null : { a: a, el: el, route: F.ui.route }; notYet(); return; } // goes on by itself once the data is current
+      F.act[a](el.dataset, el);
+    }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   document.addEventListener('submit', e => {
     const f = e.target.closest && e.target.closest('form[data-form]'); if (!f) return;
-    e.preventDefault(); if (F.submit[f.dataset.form]) F.submit[f.dataset.form](f);
+    e.preventDefault(); if (waiting() && !/^g-/.test(f.dataset.form)) { notYet(); return; }
+    if (F.submit[f.dataset.form]) F.submit[f.dataset.form](f);
   });
-  document.addEventListener('input', e => { const t = e.target; if (t.tagName === 'INPUT' && t.dataset.f) { F.ui.f[t.dataset.f] = t.value; render(); } });
+  document.addEventListener('input', e => { const t = e.target; if (t.tagName === 'INPUT' && t.dataset.f) { F.ui.f[t.dataset.f] = t.value; clearTimeout(typing); typing = setTimeout(() => render(true), 150); } }); // drawn when the typing pauses
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.tagName === 'SELECT' && t.dataset.f) { F.ui.f[t.dataset.f] = t.value; render(); }
+    if (t.dataset && t.dataset.change === 'mail' && waiting()) { notYet(); render(); return; }
     if (t.dataset && t.dataset.change && F.change[t.dataset.change]) F.change[t.dataset.change](t);
   });
   document.addEventListener('focusout', () => { setTimeout(() => { if (pending) render(); }, 0); });
@@ -2727,6 +2850,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   // ---- start ----------------------------------------------------------------------------------
   function onData() {
+    draw();
+    if (!held || waiting() && !F.cloud.offline) return;
+    const h = held; held = null;
+    if (F.store.gate || h.route !== F.ui.route || $('dlg').open) return;
+    if (waiting()) notYet(); else F.act[h.a](h.el.dataset, h.el);
+  }
+  function draw() {
     const ae = document.activeElement, cs = F.store;
     if (cs.mode === 'cloud' && (cs.gate || document.body.classList.contains('gated'))) { render(); return; } // sign-in steps always show at once
     if (ae && ae.closest && ae.closest('#view') && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && !ae.dataset.f) { pending = true; chrome(); return; }
